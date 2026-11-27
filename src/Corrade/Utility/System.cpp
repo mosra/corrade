@@ -26,6 +26,17 @@
 
 #include "System.h"
 
+#if defined(CORRADE_TARGET_LINUX) || (defined(CORRADE_TARGET_WINDOWS) && !defined(CORRADE_TARGET_WINDOWS_RT))
+#include "Corrade/Containers/Optional.h"
+#include "Corrade/Utility/Assert.h"
+#endif
+#ifdef CORRADE_TARGET_LINUX
+#include "Corrade/Containers/Array.h"
+#include "Corrade/Containers/String.h"
+#include "Corrade/Utility/Path.h"
+#include "Corrade/Utility/String.h"
+#endif
+
 #ifdef CORRADE_TARGET_APPLE
 #include <cstdlib> /* std::getenv() */
 #endif
@@ -34,8 +45,15 @@
 #else
 #include <windows.h> /* Sleep() */
 #endif
+#if defined(CORRADE_TARGET_WINDOWS) && !defined(CORRADE_TARGET_WINDOWS_RT)
+#include <psapi.h> /* GetProcessMemoryInfo() */
+#endif
 
 namespace Corrade { namespace Utility { namespace System {
+
+#ifdef CORRADE_TARGET_LINUX
+using namespace Containers::Literals;
+#endif
 
 bool isSandboxed() {
     #if defined(CORRADE_TARGET_IOS) || defined(CORRADE_TARGET_ANDROID) || defined(CORRADE_TARGET_EMSCRIPTEN) || defined(CORRADE_TARGET_WINDOWS_RT)
@@ -54,5 +72,51 @@ void sleep(const std::size_t ms) {
     Sleep(ms);
     #endif
 }
+
+#if defined(CORRADE_TARGET_LINUX) || (defined(CORRADE_TARGET_WINDOWS) && !defined(CORRADE_TARGET_WINDOWS_RT))
+Containers::Optional<MemoryUsage> memoryUsage() {
+    /* Linux. Of course there's no sane API and we're parsing a *text file*.
+       Which also means it's bad enough already and we don't really need to
+       bother with something like unnecessary allocations or whatever. */
+    #ifdef CORRADE_TARGET_LINUX
+    constexpr Containers::StringView file = "/proc/self/stat"_s;
+    const Containers::Optional<Containers::String> stat = Path::readString(file);
+    /* If this fails, /proc/self/stat is inaccessible. This might happen for
+       similar reasons as why Path::executableLocation() may fail, see the
+       comment there for more info. */
+    if(!stat) {
+        Error{} << "Utility::System::memoryUsage(): can't read" << file;
+        return {};
+    }
+
+    /* According to https://man.archlinux.org/man/proc_pid_stat.5.en, virtual
+       memory size is column 23 starting from 1, so 0-based index 22. Older
+       kernel versions report less columns but there should be at least those,
+       and we also expect the number to parse correctly. Can't really verify
+       failures, so an assert it is. */
+    Containers::Array<Containers::StringView> split = stat->split(' ');
+    CORRADE_INTERNAL_ASSERT(split.size() > 22);
+    std::size_t size;
+    CORRADE_INTERNAL_ASSERT_OUTPUT(String::parseDecimal(split[22], size));
+    return MemoryUsage{size};
+
+    /* Windows has an API. It's YELLING AT ME but what can I do. The fields
+       also are named weird, according to https://stackoverflow.com/a/64166 the
+       one containing virtual memory usage is PrivateUsage that is only in the
+       _EX struct, however https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters_ex
+       says that on currently relevant Windows versions (i.e., not Win7) this
+       is exposed in PagefileUsage as well so I don't need to do any nasty
+       casting anymore. */
+    #elif defined(CORRADE_TARGET_WINDOWS) && !defined(CORRADE_TARGET_WINDOWS_RT)
+    PROCESS_MEMORY_COUNTERS counters;
+    /* The handle returned by GetCurrentProcess() doesn't need to be closed
+       after: https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getcurrentprocess */
+    CORRADE_INTERNAL_ASSERT_OUTPUT(GetProcessMemoryInfo(GetCurrentProcess(), &counters, sizeof(PROCESS_MEMORY_COUNTERS)));
+    return MemoryUsage{counters.PagefileUsage};
+    #else
+    #error mosra messed up, typical
+    #endif
+}
+#endif
 
 }}}
