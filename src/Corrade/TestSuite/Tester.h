@@ -678,7 +678,7 @@ class CORRADE_TESTSUITE_EXPORT Tester {
                 /* So people aren't forced to include StringView if they don't want */
                 TesterConfiguration& setSkippedArgumentPrefixes(std::initializer_list<const char*> prefixes); /**< @overload */
 
-                #if defined(__linux__) || defined(DOXYGEN_GENERATING_OUTPUT)
+                #if defined(CORRADE_TARGET_LINUX) || defined(DOXYGEN_GENERATING_OUTPUT)
                 /**
                  * @brief Where to check for active CPU scaling governor
                  * @partialsupport Available only on Linux.

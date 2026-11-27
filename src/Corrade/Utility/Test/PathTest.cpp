@@ -1056,10 +1056,11 @@ void PathTest::existsNoPermission() {
     #ifdef CORRADE_TARGET_EMSCRIPTEN
     CORRADE_SKIP("Everything is accessible under Emscripten.");
     #else
-    /* macOS or BSD doesn't have /proc */
+    /* macOS or BSD doesn't have /proc. Not using CORRADE_TARGET_UNIX, because
+       that is a superset. */
     #if defined(__unix__) && !defined(CORRADE_TARGET_EMSCRIPTEN) && \
-        !defined(__FreeBSD__) && !defined(__OpenBSD__) && !defined(__bsdi__) && \
-        !defined(__NetBSD__) && !defined(__DragonFly__)
+        !defined(CORRADE_TARGET_FREEBSD) && !defined(__OpenBSD__) && \
+        !defined(__bsdi__) && !defined(__NetBSD__) && !defined(__DragonFly__)
     /* Assuming there's no real possibility to run as root on Apple so this
        checks only other Unix systems */
     if(Path::homeDirectory() == "/root")
@@ -1144,10 +1145,11 @@ void PathTest::isDirectoryNoPermission() {
     #ifdef CORRADE_TARGET_EMSCRIPTEN
     CORRADE_SKIP("Everything is accessible under Emscripten.");
     #else
-    /* macOS or BSD doesn't have /proc */
+    /* macOS or BSD doesn't have /proc. Not using CORRADE_TARGET_UNIX, because
+       that is a superset. */
     #if defined(__unix__) && !defined(CORRADE_TARGET_EMSCRIPTEN) && \
-        !defined(__FreeBSD__) && !defined(__OpenBSD__) && !defined(__bsdi__) && \
-        !defined(__NetBSD__) && !defined(__DragonFly__)
+        !defined(CORRADE_TARGET_FREEBSD) && !defined(__OpenBSD__) && \
+        !defined(__bsdi__) && !defined(__NetBSD__) && !defined(__DragonFly__)
     /* Assuming there's no real possibility to run as root on Apple so this
        checks only other Unix systems */
     if(Path::homeDirectory() == "/root")
@@ -2033,7 +2035,7 @@ void PathTest::configurationDirectory() {
        something from GTK or something from Qt. Ugly and hacky, but it's the
        best I could come up with. Can't test for e.g. `/home/` substring, as
        that can be overridden. */
-    #elif defined(__linux__) && !defined(CORRADE_TARGET_ANDROID)
+    #elif defined(CORRADE_TARGET_LINUX) && !defined(CORRADE_TARGET_ANDROID)
     CORRADE_COMPARE_AS(*configurationDirectory,
         "corrade",
         TestSuite::Compare::StringHasSuffix);
@@ -2579,10 +2581,11 @@ void PathTest::sizeEmpty() {
 }
 
 void PathTest::sizeNonSeekable() {
-    /* macOS or BSD doesn't have /proc */
+    /* macOS or BSD doesn't have /proc. Not using CORRADE_TARGET_UNIX, because
+       that is a superset. */
     #if defined(__unix__) && !defined(CORRADE_TARGET_EMSCRIPTEN) && \
-        !defined(__FreeBSD__) && !defined(__OpenBSD__) && !defined(__bsdi__) && \
-        !defined(__NetBSD__) && !defined(__DragonFly__)
+        !defined(CORRADE_TARGET_FREEBSD) && !defined(__OpenBSD__) && \
+        !defined(__bsdi__) && !defined(__NetBSD__) && !defined(__DragonFly__)
     Containers::String out;
     Error redirectError{&out};
     /* /proc/loadavg works on Android Emulator but not on a real device;
@@ -2595,7 +2598,7 @@ void PathTest::sizeNonSeekable() {
 }
 
 void PathTest::sizeEarlyEof() {
-    #ifdef __linux__
+    #ifdef CORRADE_TARGET_LINUX
     Containers::StringView file = "/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor";
     if(!Path::exists(file))
         CORRADE_SKIP(file << "doesn't exist, can't test");
@@ -2891,10 +2894,11 @@ void PathTest::readEmptyString() {
 }
 
 void PathTest::readNonSeekable() {
-    /* macOS or BSD doesn't have /proc */
+    /* macOS or BSD doesn't have /proc. Not using CORRADE_TARGET_UNIX, because
+       that is a superset. */
     #if defined(__unix__) && !defined(CORRADE_TARGET_EMSCRIPTEN) && \
-        !defined(__FreeBSD__) && !defined(__OpenBSD__) && !defined(__bsdi__) && \
-        !defined(__NetBSD__) && !defined(__DragonFly__)
+        !defined(CORRADE_TARGET_FREEBSD) && !defined(__OpenBSD__) && \
+        !defined(__bsdi__) && !defined(__NetBSD__) && !defined(__DragonFly__)
     /** @todo Test more thoroughly than this */
     /* /proc/loadavg works on Android Emulator but not on a real device;
        /proc/zoneinfo works everywhere */
@@ -2912,10 +2916,11 @@ void PathTest::readNonSeekable() {
 }
 
 void PathTest::readNonSeekableString() {
-    /* macOS or BSD doesn't have /proc */
+    /* macOS or BSD doesn't have /proc. Not using CORRADE_TARGET_UNIX, because
+       that is a superset. */
     #if defined(__unix__) && !defined(CORRADE_TARGET_EMSCRIPTEN) && \
-        !defined(__FreeBSD__) && !defined(__OpenBSD__) && !defined(__bsdi__) && \
-        !defined(__NetBSD__) && !defined(__DragonFly__)
+        !defined(CORRADE_TARGET_FREEBSD) && !defined(__OpenBSD__) && \
+        !defined(__bsdi__) && !defined(__NetBSD__) && !defined(__DragonFly__)
     /** @todo Test more thoroughly than this */
     /* /proc/loadavg works on Android Emulator but not on a real device;
        /proc/zoneinfo works everywhere */
@@ -2935,7 +2940,7 @@ void PathTest::readNonSeekableString() {
 }
 
 void PathTest::readEarlyEof() {
-    #ifdef __linux__
+    #ifdef CORRADE_TARGET_LINUX
     if(!Path::exists("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor"))
         CORRADE_SKIP("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor doesn't exist, can't test");
     Containers::Optional<Containers::Array<char>> data = Path::read("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor");
@@ -2947,7 +2952,7 @@ void PathTest::readEarlyEof() {
 }
 
 void PathTest::readEarlyEofString() {
-    #ifdef __linux__
+    #ifdef CORRADE_TARGET_LINUX
     if(!Path::exists("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor"))
         CORRADE_SKIP("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor doesn't exist, can't test");
     Containers::Optional<Containers::String> string = Path::readString("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor");

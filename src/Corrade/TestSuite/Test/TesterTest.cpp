@@ -771,7 +771,7 @@ struct TesterTest: Tester {
     void configurationCopy();
     void configurationMove();
     void configurationSkippedPrefixesGlobalLiterals();
-    #ifdef __linux__
+    #ifdef CORRADE_TARGET_LINUX
     void configurationCpuScalingGovernorFileGlobalLiterals();
     #endif
 
@@ -820,7 +820,7 @@ struct TesterTest: Tester {
     void benchmarkCpuCycles();
     void benchmarkDiscardAll();
     void benchmarkDebugBuildNote();
-    #ifdef __linux__
+    #ifdef CORRADE_TARGET_LINUX
     void benchmarkCpuScalingNoWarning();
     void benchmarkCpuScalingWarning();
     void benchmarkCpuScalingWarningVerbose();
@@ -853,7 +853,7 @@ TesterTest::TesterTest() {
               &TesterTest::configurationCopy,
               &TesterTest::configurationMove,
               &TesterTest::configurationSkippedPrefixesGlobalLiterals,
-              #ifdef __linux
+              #ifdef CORRADE_TARGET_LINUX
               &TesterTest::configurationCpuScalingGovernorFileGlobalLiterals,
               #endif
 
@@ -901,7 +901,7 @@ TesterTest::TesterTest() {
               &TesterTest::benchmarkCpuCycles,
               &TesterTest::benchmarkDiscardAll,
               &TesterTest::benchmarkDebugBuildNote,
-              #ifdef __linux__
+              #ifdef CORRADE_TARGET_LINUX
               &TesterTest::benchmarkCpuScalingNoWarning,
               &TesterTest::benchmarkCpuScalingWarning,
               &TesterTest::benchmarkCpuScalingWarningVerbose,
@@ -991,7 +991,7 @@ void TesterTest::configurationSkippedPrefixesGlobalLiterals() {
     CORRADE_VERIFY(prefixes[1].data() == blaV);
 }
 
-#ifdef __linux__
+#ifdef CORRADE_TARGET_LINUX
 void TesterTest::configurationCpuScalingGovernorFileGlobalLiterals() {
     TesterConfiguration a;
 
@@ -1053,7 +1053,7 @@ void TesterTest::test() {
         int argc = Containers::arraySize(argv);
         Tester::registerArguments(argc, argv);
         Test t{&std::cout, TesterConfiguration{}
-            #ifdef __linux__
+            #ifdef CORRADE_TARGET_LINUX
             .setCpuScalingGovernorFile("")
             #endif
         };
@@ -1071,7 +1071,7 @@ void TesterTest::test() {
     int argc = Containers::arraySize(argv);
     Tester::registerArguments(argc, argv);
     Test t{&out, TesterConfiguration{}
-        #ifdef __linux__
+        #ifdef CORRADE_TARGET_LINUX
         .setCpuScalingGovernorFile("")
         #endif
     };
@@ -1179,7 +1179,7 @@ void TesterTest::skipTests() {
     Tester::registerArguments(argc, argv);
 
     Test t{&out, TesterConfiguration{}
-        #ifdef __linux__
+        #ifdef CORRADE_TARGET_LINUX
         .setCpuScalingGovernorFile("")
         #endif
     };
@@ -1879,7 +1879,7 @@ void TesterTest::benchmarkWallClock() {
     Tester::registerArguments(argc, argv);
 
     Test t{&out, TesterConfiguration{}
-        #ifdef __linux__
+        #ifdef CORRADE_TARGET_LINUX
         .setCpuScalingGovernorFile("")
         #endif
     };
@@ -1911,7 +1911,7 @@ void TesterTest::benchmarkCpuClock() {
     Tester::registerArguments(argc, argv);
 
     Test t{&out, TesterConfiguration{}
-        #ifdef __linux__
+        #ifdef CORRADE_TARGET_LINUX
         .setCpuScalingGovernorFile("")
         #endif
     };
@@ -1943,7 +1943,7 @@ void TesterTest::benchmarkCpuCycles() {
     Tester::registerArguments(argc, argv);
 
     Test t{&out, TesterConfiguration{}
-        #ifdef __linux__
+        #ifdef CORRADE_TARGET_LINUX
         .setCpuScalingGovernorFile("")
         #endif
     };
@@ -1973,7 +1973,7 @@ void TesterTest::benchmarkDiscardAll() {
     Tester::registerArguments(argc, argv);
 
     Test t{&out, TesterConfiguration{}
-        #ifdef __linux__
+        #ifdef CORRADE_TARGET_LINUX
         .setCpuScalingGovernorFile("")
         #endif
     };
@@ -2007,7 +2007,7 @@ void TesterTest::benchmarkDebugBuildNote() {
     Tester::registerArguments(argc, argv);
 
     Test t{&out, TesterConfiguration{}
-        #ifdef __linux__
+        #ifdef CORRADE_TARGET_LINUX
         .setCpuScalingGovernorFile("")
         #endif
     };
@@ -2021,7 +2021,7 @@ void TesterTest::benchmarkDebugBuildNote() {
         Compare::StringToFile);
 }
 
-#ifdef __linux__
+#ifdef CORRADE_TARGET_LINUX
 void TesterTest::benchmarkCpuScalingNoWarning() {
     if(std::getenv("CORRADE_TEST_SKIP_BENCHMARKS"))
         CORRADE_SKIP("Can't test with CORRADE_TEST_SKIP_BENCHMARKS set.");

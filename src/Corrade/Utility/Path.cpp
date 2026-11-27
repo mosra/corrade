@@ -72,7 +72,7 @@
 #endif
 
 /* For executableLocation() on FreeBSD */
-#ifdef __FreeBSD__
+#ifdef CORRADE_TARGET_FREEBSD
 #include <sys/types.h>
 #include <sys/sysctl.h>
 #endif
@@ -105,6 +105,7 @@
 #include "Corrade/Containers/StringIterable.h"
 #include "Corrade/Utility/Debug.h"
 
+/* Not using CORRADE_TARGET_UNIX, because that is a superset */
 #if defined(__unix__) || defined(CORRADE_TARGET_EMSCRIPTEN) || defined(CORRADE_TARGET_WINDOWS)
 #include "Corrade/Utility/String.h" /* lowercase(), replaceAll() on Windows */
 #endif
@@ -607,7 +608,7 @@ Containers::Optional<Containers::String> libraryLocation(Implementation::Functio
 
 Containers::Optional<Containers::String> executableLocation() {
     /* Linux */
-    #if defined(__linux__)
+    #ifdef CORRADE_TARGET_LINUX
     /* Reallocate like hell until we have enough place to store the path. Can't
        use lstat because the /proc/self/exe symlink is not a real symlink and
        so stat::st_size returns 0. POSIX, WHAT THE HELL. */
@@ -657,7 +658,7 @@ Containers::Optional<Containers::String> executableLocation() {
     return path;
 
     /* FreeBSD */
-    #elif defined(__FreeBSD__)
+    #elif defined(CORRADE_TARGET_FREEBSD)
     /* Get path size, it's returned excluding the null terminator */
     std::size_t size;
     constexpr int mib[4]{CTL_KERN, KERN_PROC, KERN_PROC_PATHNAME, -1};

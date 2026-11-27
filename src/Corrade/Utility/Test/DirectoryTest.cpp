@@ -539,10 +539,11 @@ void DirectoryTest::existsNoPermission() {
     #ifdef CORRADE_TARGET_EMSCRIPTEN
     CORRADE_SKIP("Everything is accessible under Emscripten.");
     #else
-    /* macOS or BSD doesn't have /proc */
+    /* macOS or BSD doesn't have /proc. Not using CORRADE_TARGET_UNIX, because
+       that is a superset. */
     #if defined(__unix__) && !defined(CORRADE_TARGET_EMSCRIPTEN) && \
-        !defined(__FreeBSD__) && !defined(__OpenBSD__) && !defined(__bsdi__) && \
-        !defined(__NetBSD__) && !defined(__DragonFly__)
+        !defined(CORRADE_TARGET_FREEBSD) && !defined(__OpenBSD__) && \
+        !defined(__bsdi__) && !defined(__NetBSD__) && !defined(__DragonFly__)
     /* Assuming there's no real possibility to run as root on Apple so this
        checks only other Unix systems */
     if(Directory::home() == "/root")
@@ -622,10 +623,11 @@ void DirectoryTest::isDirectoryNoPermission() {
     #ifdef CORRADE_TARGET_EMSCRIPTEN
     CORRADE_SKIP("Everything is accessible under Emscripten.");
     #else
-    /* macOS or BSD doesn't have /proc */
+    /* macOS or BSD doesn't have /proc. Not using CORRADE_TARGET_UNIX, because
+       that is a superset. */
     #if defined(__unix__) && !defined(CORRADE_TARGET_EMSCRIPTEN) && \
-        !defined(__FreeBSD__) && !defined(__OpenBSD__) && !defined(__bsdi__) && \
-        !defined(__NetBSD__) && !defined(__DragonFly__)
+        !defined(CORRADE_TARGET_FREEBSD) && !defined(__OpenBSD__) && \
+        !defined(__bsdi__) && !defined(__NetBSD__) && !defined(__DragonFly__)
     /* Assuming there's no real possibility to run as root on Apple so this
        checks only other Unix systems */
     if(Directory::home() == "/root")
@@ -1290,7 +1292,7 @@ void DirectoryTest::configurationDir() {
        something from GTK or something from Qt. Ugly and hacky, but it's the
        best I could come up with. Can't test for e.g. `/home/` substring, as
        that can be overridden. */
-    #elif defined(__linux__) && !defined(CORRADE_TARGET_ANDROID)
+    #elif defined(CORRADE_TARGET_LINUX) && !defined(CORRADE_TARGET_ANDROID)
     CORRADE_COMPARE(dir.substr(dir.size()-7), "corrade");
     CORRADE_VERIFY(Directory::exists(Directory::join(Directory::path(dir), "autostart")) ||
                    Directory::exists(Directory::join(Directory::path(dir), "dconf")) ||
@@ -1612,10 +1614,11 @@ void DirectoryTest::fileSizeEmpty() {
 }
 
 void DirectoryTest::fileSizeNonSeekable() {
-    /* macOS or BSD doesn't have /proc */
+    /* macOS or BSD doesn't have /proc. Not using CORRADE_TARGET_UNIX, because
+       that is a superset. */
     #if defined(__unix__) && !defined(CORRADE_TARGET_EMSCRIPTEN) && \
-        !defined(__FreeBSD__) && !defined(__OpenBSD__) && !defined(__bsdi__) && \
-        !defined(__NetBSD__) && !defined(__DragonFly__)
+        !defined(CORRADE_TARGET_FREEBSD) && !defined(__OpenBSD__) && \
+        !defined(__bsdi__) && !defined(__NetBSD__) && !defined(__DragonFly__)
     Containers::String out;
     Error redirectError{&out};
     /* /proc/loadavg works on Android Emulator but not on a real device;
@@ -1628,7 +1631,7 @@ void DirectoryTest::fileSizeNonSeekable() {
 }
 
 void DirectoryTest::fileSizeEarlyEof() {
-    #ifdef __linux__
+    #ifdef CORRADE_TARGET_LINUX
     constexpr const char* file = "/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor";
     if(!Directory::exists(file))
         CORRADE_SKIP(file << "doesn't exist, can't test");
@@ -1730,10 +1733,11 @@ void DirectoryTest::readEmpty() {
 }
 
 void DirectoryTest::readNonSeekable() {
-    /* macOS or BSD doesn't have /proc */
+    /* macOS or BSD doesn't have /proc. Not using CORRADE_TARGET_UNIX, because
+       that is a superset. */
     #if defined(__unix__) && !defined(CORRADE_TARGET_EMSCRIPTEN) && \
-        !defined(__FreeBSD__) && !defined(__OpenBSD__) && !defined(__bsdi__) && \
-        !defined(__NetBSD__) && !defined(__DragonFly__)
+        !defined(CORRADE_TARGET_FREEBSD) && !defined(__OpenBSD__) && \
+        !defined(__bsdi__) && !defined(__NetBSD__) && !defined(__DragonFly__)
     /** @todo Test more thoroughly than this */
     /* /proc/loadavg works on Android Emulator but not on a real device;
        /proc/zoneinfo works everywhere */
@@ -1745,7 +1749,7 @@ void DirectoryTest::readNonSeekable() {
 }
 
 void DirectoryTest::readEarlyEof() {
-    #ifdef __linux__
+    #ifdef CORRADE_TARGET_LINUX
     if(!Directory::exists("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor"))
         CORRADE_SKIP("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor doesn't exist, can't test");
     const Containers::Array<char> data = Directory::read("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor");

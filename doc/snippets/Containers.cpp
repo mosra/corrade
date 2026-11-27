@@ -27,10 +27,6 @@
 #include <cmath>
 #include <cstdio>
 #include <string>
-#ifdef __linux__
-#include <fcntl.h>
-#include <unistd.h>
-#endif
 
 #include "Corrade/Containers/Array.h"
 #include "Corrade/Containers/ArrayTuple.h"
@@ -56,6 +52,11 @@
 #include "Corrade/Containers/Triple.h"
 #include "Corrade/Utility/Debug.h"
 #include "Corrade/Utility/Path.h"
+
+#ifdef CORRADE_TARGET_LINUX
+#include <fcntl.h>
+#include <unistd.h>
+#endif
 
 using namespace Corrade;
 
@@ -982,7 +983,7 @@ for(int& i: {Containers::reference(a),
 /* [reference-iterating] */
 }
 
-#ifdef __linux__
+#ifdef CORRADE_TARGET_LINUX
 /* [ScopeGuard-usage] */
 {
     int fd = open("file.dat", O_RDONLY);
