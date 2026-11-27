@@ -47,7 +47,7 @@
 #include "Corrade/Utility/Path.h"
 #include "Corrade/Utility/String.h" /* parseNumberSequence() */
 
-#ifdef __linux__ /* for getting processor count */
+#ifdef CORRADE_TARGET_LINUX /* for getting processor count */
 #include <unistd.h>
 #endif
 
@@ -65,7 +65,7 @@ namespace {
 
     constexpr const char PaddingString[] = "0000000000";
 
-    #ifdef __linux__
+    #ifdef CORRADE_TARGET_LINUX
     constexpr Containers::StringView DefaultCpuScalingGovernorFile = "/sys/devices/system/cpu/cpu{}/cpufreq/scaling_governor"_s;
     #endif
 }
@@ -74,7 +74,7 @@ struct Tester::TesterConfiguration::Data {
     explicit Data() = default;
 
     Data(const Data& other)
-        #ifdef __linux__
+        #ifdef CORRADE_TARGET_LINUX
         : cpuScalingGovernorFile{other.cpuScalingGovernorFile}
         #endif
     {
@@ -82,7 +82,7 @@ struct Tester::TesterConfiguration::Data {
     }
 
     Containers::Array<Containers::String> skippedArgumentPrefixes;
-    #ifdef __linux__
+    #ifdef CORRADE_TARGET_LINUX
     Containers::String cpuScalingGovernorFile = Containers::String::nullTerminatedGlobalView(DefaultCpuScalingGovernorFile);
     #endif
 };
@@ -140,7 +140,7 @@ Tester::TesterConfiguration& Tester::TesterConfiguration::setSkippedArgumentPref
     return *this;
 }
 
-#ifdef __linux__
+#ifdef CORRADE_TARGET_LINUX
 Containers::StringView Tester::TesterConfiguration::cpuScalingGovernorFile() const {
     return _data ? Containers::StringView{_data->cpuScalingGovernorFile} : DefaultCpuScalingGovernorFile;
 }
@@ -437,7 +437,7 @@ benchmark types:
         if(_state->verbose && _state->isDebugBuild) {
             Debug(logOutput, _state->useColor) << Debug::boldColor(Debug::Color::Default) << "  INFO" << Debug::resetColor << "Benchmarking a debug build.";
         }
-        #ifdef __linux__
+        #ifdef CORRADE_TARGET_LINUX
         for(std::size_t i = 0, count = sysconf(_SC_NPROCESSORS_ONLN); i != count; ++i) {
             /* Try reading the CPU scaling governor file, if it exists. It
                doesn't exist on some but not all Androids, and it doesn't make

@@ -35,7 +35,7 @@
 /** @todo these are indented to work around acme.py extracting them to the top,
     fix properly */
 /* getauxval() for ARM on Linux, Android with API level 18+ and FreeBSD */
-#if defined(CORRADE_TARGET_ARM) && ((defined(__linux__) && !(defined(CORRADE_TARGET_ANDROID) && __ANDROID_API__ < 18)) || defined(__FreeBSD__))
+#if defined(CORRADE_TARGET_ARM) && ((defined(CORRADE_TARGET_LINUX) && !(defined(CORRADE_TARGET_ANDROID) && __ANDROID_API__ < 18)) || defined(CORRADE_TARGET_FREEBSD))
     #include <sys/auxv.h>
 /* sysctlbyname() for ARM on macOS / iOS */
 #elif defined(CORRADE_TARGET_ARM) && defined(CORRADE_TARGET_APPLE)
@@ -81,10 +81,10 @@ int appleSysctlByName(const char* name) {
 }
 #endif
 
-#if defined(CORRADE_TARGET_ARM) && ((defined(__linux__) && !(defined(CORRADE_TARGET_ANDROID) && __ANDROID_API__ < 18)) || defined(CORRADE_TARGET_APPLE) || defined(__FreeBSD__))
+#if defined(CORRADE_TARGET_ARM) && ((defined(CORRADE_TARGET_LINUX) && !(defined(CORRADE_TARGET_ANDROID) && __ANDROID_API__ < 18)) || defined(CORRADE_TARGET_APPLE) || defined(CORRADE_TARGET_FREEBSD))
 Features runtimeFeatures() {
     /* Use getauxval() on ARM on Linux and Android */
-    #if defined(CORRADE_TARGET_ARM) && defined(__linux__) && !(defined(CORRADE_TARGET_ANDROID) && __ANDROID_API__ < 18)
+    #if defined(CORRADE_TARGET_ARM) && defined(CORRADE_TARGET_LINUX) && !(defined(CORRADE_TARGET_ANDROID) && __ANDROID_API__ < 18)
     /* People say getauxval() is "extremely slow":
         https://lemire.me/blog/2020/07/17/the-cost-of-runtime-dispatch/#comment-538459
        Like, can anything be worse than reading and parsing the text from
@@ -132,7 +132,7 @@ Features runtimeFeatures() {
     return Features{out};
 
     /* Use elf_aux_info() on ARM on FreeBSD */
-    #elif defined(CORRADE_TARGET_ARM) && defined(__FreeBSD__)
+    #elif defined(CORRADE_TARGET_ARM) && defined(CORRADE_TARGET_FREEBSD)
     unsigned long hwcap = 0;
     elf_aux_info(AT_HWCAP, &hwcap, sizeof(hwcap));
     return Implementation::runtimeFeatures(hwcap);
