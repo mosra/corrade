@@ -93,7 +93,9 @@
 #  CORRADE_TARGET_IOS           - Defined if compiled for iOS (device or
 #   simulator)
 #  CORRADE_TARGET_IOS_SIMULATOR - Defined if compiled for iOS Simulator
+#  CORRADE_TARGET_LINUX         - Defined if compiled for Linux
 #  CORRADE_TARGET_ANDROID       - Defined if compiled for Android
+#  CORRADE_TARGET_FREEBSD       - Defined if compiled for FreeBSD
 #  CORRADE_TARGET_WINDOWS       - Defined if compiled for Windows
 #  CORRADE_TARGET_WINDOWS_RT    - Defined if compiled for Windows RT
 #  CORRADE_TARGET_EMSCRIPTEN    - Defined if compiled for Emscripten
@@ -342,7 +344,9 @@ set(_corradeFlags
     TARGET_APPLE
     TARGET_IOS
     TARGET_IOS_SIMULATOR
+    TARGET_LINUX
     TARGET_ANDROID
+    TARGET_FREEBSD
     TARGET_WINDOWS
     TARGET_WINDOWS_RT
     TARGET_EMSCRIPTEN

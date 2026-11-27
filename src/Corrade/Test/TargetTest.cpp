@@ -90,10 +90,24 @@ void TargetTest::system() {
     #endif
     #endif
 
+    #ifdef CORRADE_TARGET_LINUX
+    Debug{&out} << "CORRADE_TARGET_LINUX";
+    #ifndef CORRADE_TARGET_UNIX
+    CORRADE_FAIL("CORRADE_TARGET_LINUX defined but CORRADE_TARGET_UNIX not");
+    #endif
+    #endif
+
     #ifdef CORRADE_TARGET_ANDROID
     Debug{&out} << "CORRADE_TARGET_ANDROID";
+    #ifndef CORRADE_TARGET_LINUX
+    CORRADE_FAIL("CORRADE_TARGET_ANDROID defined but CORRADE_TARGET_LINUX not");
+    #endif
+    #endif
+
+    #ifdef CORRADE_TARGET_FREEBSD
+    Debug{&out} << "CORRADE_TARGET_FREEBSD";
     #ifndef CORRADE_TARGET_UNIX
-    CORRADE_FAIL("CORRADE_TARGET_ANDROID defined but CORRADE_TARGET_UNIX not");
+    CORRADE_FAIL("CORRADE_TARGET_FREEBSD defined but CORRADE_TARGET_UNIX not");
     #endif
     #endif
 

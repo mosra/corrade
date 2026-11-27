@@ -227,7 +227,8 @@ Defined if the library is built for some Unix flavor (Linux, BSD, macOS, iOS,
 Android...). Note that while the behavior of Emscripten is closely emulating
 Unix systems, `CORRADE_TARGET_UNIX` is not defined there, only
 @ref CORRADE_TARGET_EMSCRIPTEN.
-@see @ref CORRADE_TARGET_APPLE, @ref CORRADE_TARGET_ANDROID,
+@see @ref CORRADE_TARGET_APPLE, @ref CORRADE_TARGET_LINUX,
+    @ref CORRADE_TARGET_ANDROID, @ref CORRADE_TARGET_FREEBSD,
     @ref CORRADE_TARGET_GCC, @ref CORRADE_TARGET_CLANG, @ref corrade-cmake
 */
 #define CORRADE_TARGET_UNIX
@@ -267,14 +268,39 @@ defined in this case as well.
 #undef CORRADE_TARGET_IOS_SIMULATOR
 
 /**
+@brief Linux target
+@m_since_latest
+
+Defined if the library is built for Linux. @ref CORRADE_TARGET_UNIX is
+guaranteed to be defined in this case as well.
+@see @ref CORRADE_TARGET_FREEBSD, @ref CORRADE_TARGET_ANDROID,
+    @ref CORRADE_TARGET_GCC, @ref CORRADE_TARGET_CLANG, @ref building-corrade,
+    @ref corrade-cmake
+*/
+#define CORRADE_TARGET_LINUX
+#undef CORRADE_TARGET_LINUX
+
+/**
 @brief Android target
 
-Defined if the library is built for Android. @ref CORRADE_TARGET_UNIX is
-guaranteed to be defined in this case as well.
+Defined if the library is built for Android. @ref CORRADE_TARGET_UNIX and
+@ref CORRADE_TARGET_LINUX is guaranteed to be defined in this case as well.
 @see @ref CORRADE_TARGET_CLANG, @ref building-corrade, @ref corrade-cmake
 */
 #define CORRADE_TARGET_ANDROID
 #undef CORRADE_TARGET_ANDROID
+
+/**
+@brief FreeBSD target
+@m_since_latest
+
+Defined if the library is built for FreeBSD. @ref CORRADE_TARGET_UNIX is
+guaranteed to be defined in this case as well.
+@see @ref CORRADE_TARGET_LINUX, @ref CORRADE_TARGET_GCC,
+    @ref CORRADE_TARGET_CLANG, @ref building-corrade, @ref corrade-cmake
+*/
+#define CORRADE_TARGET_FREEBSD
+#undef CORRADE_TARGET_FREEBSD
 
 /**
 @brief Windows target
