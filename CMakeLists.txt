@@ -195,10 +195,16 @@ elseif(UNIX)
 
     set(CORRADE_TARGET_UNIX 1)
 
+    if(CMAKE_SYSTEM_NAME STREQUAL Linux)
+        set(CORRADE_TARGET_LINUX 1)
     # UNIX is also defined on Android, which makes sense, unlike with
-    # Emscripten
-    if(CMAKE_SYSTEM_NAME STREQUAL Android)
+    # Emscripten that shouldn't be marked as Unix. Explicitly mark Android as
+    # linux as well.
+    elseif(CMAKE_SYSTEM_NAME STREQUAL Android)
+        set(CORRADE_TARGET_LINUX 1)
         set(CORRADE_TARGET_ANDROID 1)
+    elseif(CMAKE_SYSTEM_NAME STREQUAL FreeBSD)
+        set(CORRADE_TARGET_FREEBSD 1)
     endif()
 elseif(WIN32)
     set(CORRADE_TARGET_WINDOWS 1)

@@ -47,6 +47,9 @@ namespace Corrade {
     not enabled. This supersedes the `CORRADE_MSVC2019_COMPATIBILITY` flag and
     can  be turned off if `/permissive-` is set for all files that use Corrade.
     See also [mosra/corrade#124](https://github.com/mosra/corrade/issues/124).
+-   New @ref CORRADE_TARGET_LINUX and @ref CORRADE_TARGET_FREEBSD preprocessor
+    and CMake variables for further distinction of @ref CORRADE_TARGET_UNIX
+    platforms
 -   New @ref CORRADE_TARGET_WASM preprocessor variable for any (even
     non-Emscripten) WebAssembly target, as a complement to
     @ref CORRADE_TARGET_X86, @ref CORRADE_TARGET_ARM and
