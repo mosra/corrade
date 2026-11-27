@@ -237,8 +237,8 @@ Unix systems, `CORRADE_TARGET_UNIX` is not defined there, only
 @brief Apple target
 
 Defined if the library is built for Apple platforms (macOS, iOS).
-@see @ref CORRADE_TARGET_UNIX, @ref CORRADE_TARGET_IOS,
-    @ref CORRADE_TARGET_CLANG, @ref corrade-cmake
+@ref CORRADE_TARGET_UNIX is guaranteed to be defined in this case as well.
+@see @ref CORRADE_TARGET_IOS, @ref CORRADE_TARGET_CLANG, @ref corrade-cmake
 */
 #define CORRADE_TARGET_APPLE
 #undef CORRADE_TARGET_APPLE
@@ -247,8 +247,9 @@ Defined if the library is built for Apple platforms (macOS, iOS).
 @brief iOS target
 
 Defined if the library is built for iOS (device or simulator).
-@see @ref CORRADE_TARGET_IOS_SIMULATOR, @ref CORRADE_TARGET_UNIX,
-    @ref CORRADE_TARGET_APPLE, @ref corrade-cmake
+@ref CORRADE_TARGET_UNIX and @ref CORRADE_TARGET_APPLE is guaranteed to be
+defined in this case as well.
+@see @ref CORRADE_TARGET_IOS_SIMULATOR, @ref corrade-cmake
 */
 #define CORRADE_TARGET_IOS
 #undef CORRADE_TARGET_IOS
@@ -256,7 +257,9 @@ Defined if the library is built for iOS (device or simulator).
 /**
 @brief iOS Simulator target
 
-Defined if the library is built for iOS Simulator.
+Defined if the library is built for iOS Simulator. @ref CORRADE_TARGET_UNIX,
+@ref CORRADE_TARGET_APPLE and @ref CORRADE_TARGET_IOS is guaranteed to be
+defined in this case as well.
 @see @ref CORRADE_TARGET_IOS, @ref CORRADE_TARGET_UNIX,
     @ref CORRADE_TARGET_APPLE, @ref corrade-cmake
 */
@@ -277,6 +280,7 @@ Defined if the library is built for Windows (desktop, Store or Phone).
 @brief Windows RT target
 
 Defined if the library is built for Windows Store or Phone.
+@ref CORRADE_TARGET_WINDOWS is guaranteed to be defined in this case as well.
 @see @ref CORRADE_TARGET_WINDOWS, @ref corrade-cmake
 */
 #define CORRADE_TARGET_WINDOWS_RT
@@ -296,9 +300,9 @@ that while the behavior of Emscripten is closely emulating Unix systems,
 /**
 @brief Android target
 
-Defined if the library is built for Android.
-@see @ref CORRADE_TARGET_UNIX, @ref CORRADE_TARGET_CLANG,
-    @ref building-corrade, @ref corrade-cmake
+Defined if the library is built for Android. @ref CORRADE_TARGET_UNIX is
+guaranteed to be defined in this case as well.
+@see @ref CORRADE_TARGET_CLANG, @ref building-corrade, @ref corrade-cmake
 */
 #define CORRADE_TARGET_ANDROID
 #undef CORRADE_TARGET_ANDROID
