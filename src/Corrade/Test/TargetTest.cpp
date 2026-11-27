@@ -65,6 +65,10 @@ TargetTest::TargetTest() {
 
 void TargetTest::system() {
     Containers::String out;
+    #ifdef CORRADE_TARGET_UNIX
+    Debug{&out} << "CORRADE_TARGET_UNIX";
+    #endif
+
     #ifdef CORRADE_TARGET_APPLE
     Debug{&out} << "CORRADE_TARGET_APPLE";
     #ifndef CORRADE_TARGET_UNIX
@@ -79,15 +83,11 @@ void TargetTest::system() {
     #endif
     #endif
 
-    #ifdef CORRADE_TARGET_EMSCRIPTEN
-    Debug{&out} << "CORRADE_TARGET_EMSCRIPTEN";
+    #ifdef CORRADE_TARGET_WINDOWS
+    Debug{&out} << "CORRADE_TARGET_WINDOWS";
     #ifdef CORRADE_TARGET_UNIX
-    CORRADE_FAIL("CORRADE_TARGET_EMSCRIPTEN defined but CORRADE_TARGET_UNIX as well");
+    CORRADE_FAIL("CORRADE_TARGET_WINDOWS defined but CORRADE_TARGET_UNIX as well");
     #endif
-    #endif
-
-    #ifdef CORRADE_TARGET_UNIX
-    Debug{&out} << "CORRADE_TARGET_UNIX";
     #endif
 
     #ifdef CORRADE_TARGET_WINDOWS_RT
@@ -100,10 +100,10 @@ void TargetTest::system() {
     #endif
     #endif
 
-    #ifdef CORRADE_TARGET_WINDOWS
-    Debug{&out} << "CORRADE_TARGET_WINDOWS";
+    #ifdef CORRADE_TARGET_EMSCRIPTEN
+    Debug{&out} << "CORRADE_TARGET_EMSCRIPTEN";
     #ifdef CORRADE_TARGET_UNIX
-    CORRADE_FAIL("CORRADE_TARGET_WINDOWS defined but CORRADE_TARGET_UNIX as well");
+    CORRADE_FAIL("CORRADE_TARGET_EMSCRIPTEN defined but CORRADE_TARGET_UNIX as well");
     #endif
     #endif
 
