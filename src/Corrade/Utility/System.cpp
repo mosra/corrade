@@ -29,11 +29,10 @@
 #ifdef CORRADE_TARGET_APPLE
 #include <cstdlib> /* std::getenv() */
 #endif
-
 #ifndef CORRADE_TARGET_WINDOWS
-#include "unistd.h"
+#include <unistd.h> /* usleep() */
 #else
-#include <windows.h>
+#include <windows.h> /* Sleep() */
 #endif
 
 namespace Corrade { namespace Utility { namespace System {
