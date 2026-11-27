@@ -246,6 +246,8 @@ namespace Corrade {
     @relativeref{Utility::String,parseFloat()} utilities for number parsing,
     intended to provide better and faster alternatives to @ref std::strtoull(),
     @ref std::strtoll() and @ref std::strtof()
+-   New @ref Utility::System::memoryUsage() utility for getting memory usage of
+    current process on Linux and Windows for informational purposes
 -   New @ref Utility::Unicode::currentChar() utility for finding a start of a
     UTF-8 sequence
 -   New @ref CORRADE_INTERNAL_ASSERT_EXPRESSION() macro for assertions that can

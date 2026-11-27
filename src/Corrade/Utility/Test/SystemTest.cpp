@@ -27,6 +27,28 @@
 #include "Corrade/TestSuite/Tester.h"
 #include "Corrade/Utility/System.h"
 
+#if defined(CORRADE_TARGET_LINUX) || (defined(CORRADE_TARGET_WINDOWS) && !defined(CORRADE_TARGET_WINDOWS_RT))
+#include "Corrade/Containers/Optional.h"
+#include "Corrade/Containers/String.h"
+#include "Corrade/TestSuite/Compare/Numeric.h"
+#endif
+#ifdef CORRADE_TARGET_LINUX
+#include "Corrade/Containers/Array.h"
+#include "Corrade/Utility/Path.h"
+#include "Corrade/Utility/String.h"
+#endif
+
+/* No __has_feature on GCC: https://gcc.gnu.org/bugzilla/show_bug.cgi?id=60512
+   Using a dedicated macro instead: https://stackoverflow.com/a/34814667 */
+#ifdef __has_feature
+#if __has_feature(address_sanitizer)
+#define _CORRADE_UTILITY_SANITIZER_ENABLED
+#endif
+#endif
+#ifdef __SANITIZE_ADDRESS__
+#define _CORRADE_UTILITY_SANITIZER_ENABLED
+#endif
+
 namespace Corrade { namespace Utility { namespace Test { namespace {
 
 struct SystemTest: TestSuite::Tester {
@@ -34,11 +56,18 @@ struct SystemTest: TestSuite::Tester {
 
     void isSandboxed();
     void sleep();
+    #if defined(CORRADE_TARGET_LINUX) || (defined(CORRADE_TARGET_WINDOWS) && !defined(CORRADE_TARGET_WINDOWS_RT))
+    void memoryUsage();
+    #endif
 };
 
 SystemTest::SystemTest() {
     addTests({&SystemTest::isSandboxed,
-              &SystemTest::sleep});
+              &SystemTest::sleep,
+              #if defined(CORRADE_TARGET_LINUX) || (defined(CORRADE_TARGET_WINDOWS) && !defined(CORRADE_TARGET_WINDOWS_RT))
+              &SystemTest::memoryUsage,
+              #endif
+              });
 }
 
 void SystemTest::isSandboxed() {
@@ -55,6 +84,82 @@ void SystemTest::sleep() {
     /* Just test that it doesn't crash, can't test much else */
     CORRADE_VERIFY(true);
 }
+
+#if defined(CORRADE_TARGET_LINUX) || (defined(CORRADE_TARGET_WINDOWS) && !defined(CORRADE_TARGET_WINDOWS_RT))
+void SystemTest::memoryUsage() {
+    Containers::Optional<System::MemoryUsage> before = System::memoryUsage();
+    CORRADE_VERIFY(before);
+    CORRADE_VERIFY(before->virtualSize());
+
+    /* On Linux this is picking an arbitrary column from a text file,
+       cross-check with the human-readable file */
+    #ifdef CORRADE_TARGET_LINUX
+    {
+        const Containers::Optional<Containers::String> status = Path::readString("/proc/self/status");
+        CORRADE_VERIFY(status);
+        std::size_t found = 0;
+        for(Containers::StringView line: status->split('\n')) {
+            if(!line.hasPrefix("VmSize:"))
+                continue;
+            line = line.exceptPrefix("VmSize:").trimmedPrefix();
+            CORRADE_VERIFY(String::parseDecimal(line.prefix(line.find(' ').begin()), found));
+            break;
+        }
+        CORRADE_VERIFY(found);
+
+        /* Allow for some minor difference as the query itself allocated and
+           thus could change the result, and for rounding errors */
+        CORRADE_COMPARE_WITH(found,
+            before->virtualSize()/1024,
+            TestSuite::Compare::around(4));
+    }
+    #endif
+
+    /* Allocate an 8 MB string to verify the usage increases appropriately.
+       Since, unlike e.g. Array<char>, this is a deinlined call, the optimizer
+       shouldn't do anything stupid like reordering it after the
+       System::memoryUsage() call below and ruining the result. */
+    Containers::String string{NoInit, 8*1024*1024 - 1};
+
+    Containers::Optional<System::MemoryUsage> after = System::memoryUsage();
+    CORRADE_VERIFY(after);
+    CORRADE_VERIFY(after->virtualSize());
+
+    CORRADE_INFO("Memory usage:" << before->virtualSize()/1024 << "kB before," << after->virtualSize()/1024 << "kB after");
+
+    /* The reported size should increase roughly as much. Give it a 32 kB
+       slack, should be enough headroom even on systems with larger default
+       pages. On Android (the emulator at least) it increases the usage by
+       whole 10 MB instead of 8, so have a larger delta. */
+    #ifdef CORRADE_TARGET_ANDROID
+    std::size_t delta = 11*1024*1024;
+    #else
+    std::size_t delta = 32*1024;
+    #endif
+    CORRADE_COMPARE_WITH(after->virtualSize(),
+        before->virtualSize() + string.size(),
+        TestSuite::Compare::around(delta));
+
+    /* Freeing the array to verify the current usage is reported, and not
+       peak */
+    string = {};
+    Containers::Optional<System::MemoryUsage> finally = System::memoryUsage();
+    CORRADE_VERIFY(finally);
+    CORRADE_VERIFY(finally->virtualSize());
+
+    /* We should go roughly back to the original size. If we're running under
+       ASan, it likely won't free anything. */
+    #ifdef CORRADE_TARGET_ANDROID
+    CORRADE_EXPECT_FAIL("On Android the freed memory seems to be kept around.");
+    #endif
+    #ifdef _CORRADE_UTILITY_SANITIZER_ENABLED
+    CORRADE_EXPECT_FAIL("Running under AddressSanitizer, freed memory is kept around for use-after-free detection.");
+    #endif
+    CORRADE_COMPARE_WITH(finally->virtualSize(),
+        before->virtualSize(),
+        TestSuite::Compare::around(32*1024));
+}
+#endif
 
 }}}}
 

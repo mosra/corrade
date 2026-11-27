@@ -257,6 +257,10 @@ if(CORRADE_WITH_UTILITY)
     if(CORRADE_TARGET_UNIX)
         target_link_libraries(CorradeUtility PUBLIC ${CMAKE_DL_LIBS})
     endif()
+    # System::memoryUsage() needs this. On MSVC it works implicitly.
+    if(CORRADE_TARGET_MINGW)
+        target_link_libraries(CorradeUtility PUBLIC "psapi")
+    endif()
     # AndroidLogStreamBuffer class needs to be linked to log library
     if(CORRADE_TARGET_ANDROID)
         target_link_libraries(CorradeUtility PUBLIC log)

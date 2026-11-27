@@ -32,6 +32,7 @@
 
 #include <cstddef>
 
+#include "Corrade/Containers/Containers.h"
 #include "Corrade/Utility/visibility.h"
 
 namespace Corrade { namespace Utility {
@@ -69,6 +70,57 @@ CORRADE_UTILITY_EXPORT bool isSandboxed();
 
 /** @brief Sleep for given time */
 CORRADE_UTILITY_EXPORT void sleep(std::size_t ms);
+
+#if defined(CORRADE_TARGET_LINUX) || (defined(CORRADE_TARGET_WINDOWS) && !defined(CORRADE_TARGET_WINDOWS_RT)) || defined(DOXYGEN_GENERATING_OUTPUT)
+/**
+@brief Memory usage query result
+@m_since_latest
+
+Returned by @ref memoryUsage().
+@partialsupport Available only on @ref CORRADE_TARGET_LINUX "Linux" and non-RT
+    @ref CORRADE_TARGET_WINDOWS "Windows" platforms.
+@experimental
+*/
+class MemoryUsage {
+    public:
+        /** @brief Size of virtual memory used, in bytes */
+        std::size_t virtualSize() { return _virtualSize; }
+
+    private:
+        /* Doxygen, who asked you to put the memoryUsage() function into the
+           class docs?! */
+        #ifndef DOXYGEN_GENERATING_OUTPUT
+        /* MSVC needs the export macro here as well */
+        friend CORRADE_UTILITY_EXPORT Containers::Optional<MemoryUsage> memoryUsage();
+        #endif
+
+        /* The constructor is private and there are getter functions instead of
+           this being a plain struct to make it easier to rename and add or
+           remove fields -- not sure what all should be exposed here yet */
+        explicit MemoryUsage(std::size_t virtualSize): _virtualSize{virtualSize} {}
+
+        std::size_t _virtualSize;
+};
+
+/**
+@brief Query current process memory usage
+@m_since_latest
+
+Note that accuracy of the returned values depends on the system, page size used
+by the process and other factors. Similarly, the query itself may potentially
+affect the memory usage report due to text parsing overhead. As such the query
+is meant mainly for informational purposes, not for tracking the exact size of
+used memory.
+
+If an error occurs, which can happen on Linux if `/proc/self/stat` is
+inaccessible due to overly restrictive VMs for example, prints a message to
+@ref Error and returns @ref Containers::NullOpt.
+@partialsupport Available only on @ref CORRADE_TARGET_LINUX "Linux" and non-RT
+    @ref CORRADE_TARGET_WINDOWS "Windows" platforms.
+@experimental
+*/
+CORRADE_UTILITY_EXPORT Containers::Optional<MemoryUsage> memoryUsage();
+#endif
 
 }}}
 
