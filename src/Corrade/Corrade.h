@@ -267,6 +267,16 @@ defined in this case as well.
 #undef CORRADE_TARGET_IOS_SIMULATOR
 
 /**
+@brief Android target
+
+Defined if the library is built for Android. @ref CORRADE_TARGET_UNIX is
+guaranteed to be defined in this case as well.
+@see @ref CORRADE_TARGET_CLANG, @ref building-corrade, @ref corrade-cmake
+*/
+#define CORRADE_TARGET_ANDROID
+#undef CORRADE_TARGET_ANDROID
+
+/**
 @brief Windows target
 
 Defined if the library is built for Windows (desktop, Store or Phone).
@@ -296,16 +306,6 @@ that while the behavior of Emscripten is closely emulating Unix systems,
 */
 #define CORRADE_TARGET_EMSCRIPTEN
 #undef CORRADE_TARGET_EMSCRIPTEN
-
-/**
-@brief Android target
-
-Defined if the library is built for Android. @ref CORRADE_TARGET_UNIX is
-guaranteed to be defined in this case as well.
-@see @ref CORRADE_TARGET_CLANG, @ref building-corrade, @ref corrade-cmake
-*/
-#define CORRADE_TARGET_ANDROID
-#undef CORRADE_TARGET_ANDROID
 
 /**
 @brief x86 target

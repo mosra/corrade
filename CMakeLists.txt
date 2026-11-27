@@ -176,6 +176,9 @@ endif()
 
 # Option-independent platform discovery
 if(CMAKE_SYSTEM_NAME STREQUAL Emscripten)
+    # Emscripten advertises itself as UNIX too but treating it as such
+    # introduces too many porting problems so don't set CORRADE_TARGET_UNIX in
+    # that case
     set(CORRADE_TARGET_EMSCRIPTEN 1)
 elseif(UNIX)
     # Both APPLE and UNIX are defined on OSX
@@ -190,13 +193,13 @@ elseif(UNIX)
         endif()
     endif()
 
-    # UNIX is also defined on Android
+    set(CORRADE_TARGET_UNIX 1)
+
+    # UNIX is also defined on Android, which makes sense, unlike with
+    # Emscripten
     if(CMAKE_SYSTEM_NAME STREQUAL Android)
         set(CORRADE_TARGET_ANDROID 1)
     endif()
-
-    # Emscripten is Unix too, this selects only the other ones
-    set(CORRADE_TARGET_UNIX 1)
 elseif(WIN32)
     set(CORRADE_TARGET_WINDOWS 1)
 
