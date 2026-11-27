@@ -76,6 +76,20 @@ void TargetTest::system() {
     #endif
     #endif
 
+    #ifdef CORRADE_TARGET_IOS
+    Debug{&out} << "CORRADE_TARGET_IOS";
+    #ifndef CORRADE_TARGET_APPLE
+    CORRADE_FAIL("CORRADE_TARGET_IOS defined but CORRADE_TARGET_APPLE not");
+    #endif
+    #endif
+
+    #ifdef CORRADE_TARGET_IOS_SIMULATOR
+    Debug{&out} << "CORRADE_TARGET_IOS_SIMULATOR";
+    #ifndef CORRADE_TARGET_IOS
+    CORRADE_FAIL("CORRADE_TARGET_IOS_SIMULATOR defined but CORRADE_TARGET_IOS not");
+    #endif
+    #endif
+
     #ifdef CORRADE_TARGET_ANDROID
     Debug{&out} << "CORRADE_TARGET_ANDROID";
     #ifndef CORRADE_TARGET_UNIX
