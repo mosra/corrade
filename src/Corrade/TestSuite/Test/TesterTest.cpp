@@ -2112,7 +2112,9 @@ void TesterTest::benchmarkCpuScalingWarningVerbose() {
     Test t{&out, TesterConfiguration{}
         .setCpuScalingGovernorFile(Utility::Path::join(TEST_DIR, "TesterTestFiles/cpu-governor-powersave.txt"))
     };
-    t.registerTest("here.cpp", "TesterTest::Test");
+    /* Verbose output prints also the "Benchmarking a debug build" note,
+       disable that here to not have to test an extra variant */
+    t.registerTest("here.cpp", "TesterTest::Test", /*isDebugBuild=*/false);
     int result = t.exec(this, &out, &out);
 
     CORRADE_COMPARE(result, 0);
