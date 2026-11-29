@@ -1424,13 +1424,13 @@ class CORRADE_TESTSUITE_EXPORT Tester {
         int exec(Tester* previousTester, std::ostream* logOutput, std::ostream* errorOutput);
 
         /* Compare two identical types without explicit type specification */
-        template<class T> void compare(const char* actual, const T& actualValue, const char* expected, const T& expectedValue) {
-            compareAs<T, T, T>(actual, actualValue, expected, expectedValue);
+        template<class T> void compare(const char* function, int line, const char* actual, const T& actualValue, const char* expected, const T& expectedValue) {
+            compareAs<T, T, T>(function, line, actual, actualValue, expected, expectedValue);
         }
 
         /* Compare two different types without explicit type specification */
-        template<class Actual, class Expected> void compare(const char* actual, const Actual& actualValue, const char* expected, const Expected& expectedValue) {
-            compareAs<typename Implementation::CommonType<Actual, Expected>::Type, Actual, Expected>(actual, actualValue, expected, expectedValue);
+        template<class Actual, class Expected> void compare(const char* function, int line, const char* actual, const Actual& actualValue, const char* expected, const Expected& expectedValue) {
+            compareAs<typename Implementation::CommonType<Actual, Expected>::Type, Actual, Expected>(function, line, actual, actualValue, expected, expectedValue);
         }
 
         /* Compare two different types with explicit templated type
@@ -1438,25 +1438,25 @@ class CORRADE_TESTSUITE_EXPORT Tester {
            call only `CORRADE_COMPARE_AS(a, b, Compare::Containers)` without
            explicitly specifying the type, e.g.
            `CORRADE_COMPARE_AS(a, b, Compare::Containers<std::vector<int>>)` */
-        template<template<class> class T, class Actual, class Expected> void compareAs(const char* actual, const Actual& actualValue, const char* expected, const Expected& expectedValue) {
-            compareAs<T<typename Implementation::CommonType<Actual, Expected>::Type>, Actual, Expected>(actual, actualValue, expected, expectedValue);
+        template<template<class> class T, class Actual, class Expected> void compareAs(const char* function, int line, const char* actual, const Actual& actualValue, const char* expected, const Expected& expectedValue) {
+            compareAs<T<typename Implementation::CommonType<Actual, Expected>::Type>, Actual, Expected>(function, line, actual, actualValue, expected, expectedValue);
         }
 
         /* Compare two different types with explicit type specification */
-        template<class T, class U, class V> void compareAs(const char* actual, const U& actualValue, const char* expected, const V& expectedValue) {
-            compareWith(Comparator<T>(), actual, actualValue, expected, expectedValue);
+        template<class T, class U, class V> void compareAs(const char* function, int line, const char* actual, const U& actualValue, const char* expected, const V& expectedValue) {
+            compareWith(function, line, Comparator<T>(), actual, actualValue, expected, expectedValue);
         }
 
         /* Compare two different types with explicit comparator specification */
-        template<class T, class U, class V> void compareWith(Comparator<T>& comparator, const char* actual, const U& actualValue, const char* expected, const V& expectedValue);
-        template<class T, class U, class V> void compareWith(Comparator<T>&& comparator, const char* actual, const U& actualValue, const char* expected, const V& expectedValue) {
-            return compareWith<T, U, V>(comparator, actual, actualValue, expected, expectedValue);
+        template<class T, class U, class V> void compareWith(const char* function, int line, Comparator<T>& comparator, const char* actual, const U& actualValue, const char* expected, const V& expectedValue);
+        template<class T, class U, class V> void compareWith(const char* function, int line, Comparator<T>&& comparator, const char* actual, const U& actualValue, const char* expected, const V& expectedValue) {
+            return compareWith<T, U, V>(function, line, comparator, actual, actualValue, expected, expectedValue);
         }
 
-        template<class T> void verify(const char* expression, T&& value) {
+        template<class T> void verify(const char* function, int line, const char* expression, T&& value) {
             /* Not using !! to prefer operator bool() if it's there. See the
                TesterTest::verifyExplicitBool() and others for details. */
-            verifyInternal(expression, bool(value));
+            verifyInternal(function, line, expression, bool(value));
         }
 
         /* Called from CORRADE_TEST_MAIN(). The filename is __FILE__ and name
@@ -1464,18 +1464,15 @@ class CORRADE_TESTSUITE_EXPORT Tester {
         void registerTest(const char* filename, const char* name, bool isDebugBuild = false);
 
         /* Called from CORRADE_SKIP() */
-        [[noreturn]] void skip(const Printer& printer);
+        [[noreturn]] void skip(const char* function, const Printer& printer);
 
-        /* Called from CORRADE_INFO(), CORRADE_WARN(). The line is passed this
-           way and not through registerTestCase() as there it's used to detect
-           if any checks were made (failing the test if not) and these two
-           macros don't actually check anything. */
-        void infoOrWarn(const Printer& printer, std::size_t line, bool warn);
+        /* Called from CORRADE_INFO(), CORRADE_WARN() */
+        void infoOrWarn(const char* function, int line, const Printer& printer, bool warn);
         /* Called from CORRADE_FAIL(), CORRADE_FAIL_IF() */
-        void failIf(const Printer& printer, bool fail);
+        void failIf(const char* function, int line, const Printer& printer, bool fail);
         /* For types with explicit bool conversion */
-        template<class T> void failIf(const Printer& printer, T&& fail) {
-            failIf(printer, fail ? true : false);
+        template<class T> void failIf(const char* function, int line, const Printer& printer, T&& fail) {
+            failIf(function, line, printer, fail ? true : false);
         }
 
         class CORRADE_TESTSUITE_EXPORT Printer {
@@ -1499,24 +1496,24 @@ class CORRADE_TESTSUITE_EXPORT Tester {
 
         class CORRADE_TESTSUITE_EXPORT ExpectedFailure: public Printer {
             public:
-                template<class F> explicit ExpectedFailure(F&& printer, bool enabled = true): ExpectedFailure{enabled} {
+                template<class F> explicit ExpectedFailure(const char* function, F&& printer, bool enabled = true): ExpectedFailure{function, enabled} {
                     printer(debug());
                 }
 
                 /* For types with explicit bool conversion */
-                template<class F, class T> explicit ExpectedFailure(F&& printer, T&& enabled): ExpectedFailure{enabled ? true : false} {
+                template<class F, class T> explicit ExpectedFailure(const char* function, F&& printer, T&& enabled): ExpectedFailure{function, enabled ? true : false} {
                     printer(debug());
                 }
 
                 ~ExpectedFailure();
 
             private:
-                explicit ExpectedFailure(bool enabled);
+                explicit ExpectedFailure(const char* function, bool enabled);
         };
 
         class CORRADE_TESTSUITE_EXPORT IterationPrinter: public Printer {
             public:
-                template<class F> IterationPrinter(F&& printer): IterationPrinter{} {
+                template<class F> IterationPrinter(const char* function, F&& printer): IterationPrinter{function} {
                     printer(debug());
                 }
 
@@ -1525,18 +1522,10 @@ class CORRADE_TESTSUITE_EXPORT Tester {
             private:
                 friend Tester;
 
-                explicit IterationPrinter();
+                explicit IterationPrinter(const char* function);
 
                 IterationPrinter* _parent;
         };
-
-        /* Called from all CORRADE_*() verification/skip/... macros. The
-           variant without line info is for macros that don't print file/line
-           info (such as CORRADE_ITERATION()).
-
-           The name is CORRADE_FUNCTION and thus assumed to be global. */
-        void registerTestCase(const char* name);
-        void registerTestCase(const char* name, int line);
 
     private:
         class Exception {};
@@ -1604,7 +1593,7 @@ class CORRADE_TESTSUITE_EXPORT Tester {
         };
 
         /* Called from CORRADE_BENCHMARK() */
-        BenchmarkRunner createBenchmarkRunner(std::size_t batchSize);
+        BenchmarkRunner createBenchmarkRunner(const char* function, std::size_t batchSize);
 
     private:
         /* Need to preserve as much unique name as possible here, just `State`
@@ -1614,14 +1603,11 @@ class CORRADE_TESTSUITE_EXPORT Tester {
         static int* _argc;
         static const char* const* _argv;
 
+        CORRADE_TESTSUITE_LOCAL void registerTestCase(const char* function);
         CORRADE_TESTSUITE_LOCAL void printTestCaseLabel(Debug& out, const char* status, Debug::Color statusColor, Debug::Color labelColor);
-        CORRADE_TESTSUITE_LOCAL void printFileLineInfo(Debug& out);
-        /* Used from CORRADE_INFO() / CORRADE_WARN() which don't count as
-           checks and thus don't record line info so it has to be supplied in a
-           different way */
         CORRADE_TESTSUITE_LOCAL void printFileLineInfo(Debug& out, int line);
-        void verifyInternal(const char* expression, bool value);
-        void printComparisonMessageInternal(ComparisonStatusFlags flags, const char* actual, const char* expected, void(*printer)(void*, ComparisonStatusFlags, Debug&, const char*, const char*), void(*saver)(void*, ComparisonStatusFlags, Debug&, const Containers::StringView&), void* comparator);
+        void verifyInternal(const char* function, int line, const char* expression, bool value);
+        void printComparisonMessageInternal(const char* function, int line, ComparisonStatusFlags flags, const char* actual, const char* expected, void(*printer)(void*, ComparisonStatusFlags, Debug&, const char*, const char*), void(*saver)(void*, ComparisonStatusFlags, Debug&, const Containers::StringView&), void* comparator);
 
         void wallTimeBenchmarkBegin();
         std::uint64_t wallTimeBenchmarkEnd();
@@ -1784,10 +1770,7 @@ either a hardcoded name or e.g. @ref CORRADE_FUNCTION.
 @see @ref CORRADE_COMPARE(), @ref CORRADE_COMPARE_AS(), @ref CORRADE_FAIL_IF()
 */
 #define CORRADE_VERIFY(...)                                                 \
-    do {                                                                    \
-        Corrade::TestSuite::Tester::instance().registerTestCase(CORRADE_FUNCTION, __LINE__); \
-        Corrade::TestSuite::Tester::instance().verify(#__VA_ARGS__, __VA_ARGS__); \
-    } while(false)
+    Corrade::TestSuite::Tester::instance().verify(CORRADE_FUNCTION, __LINE__, #__VA_ARGS__, __VA_ARGS__)
 
 /** @hideinitializer
 @brief Compare two values in a test case
@@ -1819,10 +1802,7 @@ a test case with some caveats. See @ref CORRADE_VERIFY() for details.
    `U>(), b` as the second argument and I don't even want to know what the
    compiler will yell about when seeing that. */
 #define CORRADE_COMPARE(actual, expected)                                   \
-    do {                                                                    \
-        Corrade::TestSuite::Tester::instance().registerTestCase(CORRADE_FUNCTION, __LINE__); \
-        Corrade::TestSuite::Tester::instance().compare(#actual, actual, #expected, expected); \
-    } while(false)
+    Corrade::TestSuite::Tester::instance().compare(CORRADE_FUNCTION, __LINE__, #actual, actual, #expected, expected)
 
 /** @hideinitializer
 @brief Compare two values in a test case with explicitly specified type
@@ -1857,10 +1837,7 @@ with some caveats. See @ref CORRADE_VERIFY() for details.
    here even with the risk of the arguments being understood wrong in
    pathological cases. C preprocessor FTW. */
 #define CORRADE_COMPARE_AS(actual, expected, ...)                           \
-    do {                                                                    \
-        Corrade::TestSuite::Tester::instance().registerTestCase(CORRADE_FUNCTION, __LINE__); \
-        Corrade::TestSuite::Tester::instance().compareAs<__VA_ARGS__>(#actual, actual, #expected, expected); \
-    } while(false)
+    Corrade::TestSuite::Tester::instance().compareAs<__VA_ARGS__>(CORRADE_FUNCTION, __LINE__, #actual, actual, #expected, expected)
 
 /** @hideinitializer
 @brief Compare two values in a test case with explicitly specified comparator
@@ -1888,10 +1865,7 @@ with some caveats. See @ref CORRADE_VERIFY() for details.
     @ref Corrade::TestSuite::Comparator "TestSuite::Comparator"
 */
 #define CORRADE_COMPARE_WITH(actual, expected, comparatorInstance)          \
-    do {                                                                    \
-        Corrade::TestSuite::Tester::instance().registerTestCase(CORRADE_FUNCTION, __LINE__); \
-        Corrade::TestSuite::Tester::instance().compareWith((comparatorInstance).comparator(), #actual, actual, #expected, expected); \
-    } while(false)
+    Corrade::TestSuite::Tester::instance().compareWith(CORRADE_FUNCTION, __LINE__, (comparatorInstance).comparator(), #actual, actual, #expected, expected)
 
 /** @hideinitializer
 @brief Expect failure in a test case in all following checks in the same scope
@@ -1920,9 +1894,9 @@ some caveats. See @ref CORRADE_VERIFY() for details.
    done for consistency with CORRADE_EXPECT_FAIL_IF(), see the notice there
    for more info. */
 #define CORRADE_EXPECT_FAIL(message)                                        \
-    Corrade::TestSuite::Tester::ExpectedFailure _CORRADE_HELPER_PASTE(expectedFailure, __LINE__){(Corrade::TestSuite::Tester::instance().registerTestCase(CORRADE_FUNCTION), [&](Corrade::Utility::Debug&& _CORRADE_HELPER_PASTE(expectFailDebug, __LINE__)) { \
+    Corrade::TestSuite::Tester::ExpectedFailure _CORRADE_HELPER_PASTE(expectedFailure, __LINE__){CORRADE_FUNCTION, [&](Corrade::Utility::Debug&& _CORRADE_HELPER_PASTE(expectFailDebug, __LINE__)) { \
         _CORRADE_HELPER_PASTE(expectFailDebug, __LINE__) << message;        \
-    })}
+    }}
 
 /** @hideinitializer
 @brief Conditionally expect failure in a test case in all following checks in the same scope
@@ -1959,9 +1933,9 @@ some caveats. See @ref CORRADE_VERIFY() for details.
    `int>{}, "..."`. Same is done in CORRADE_COMPARE(), for example, but not
    in CORRADE_SKIP() or CORRADE_ITERATION() as those have just one argument. */
 #define CORRADE_EXPECT_FAIL_IF(condition, message)                          \
-    Corrade::TestSuite::Tester::ExpectedFailure _CORRADE_HELPER_PASTE(expectedFailure, __LINE__)((Corrade::TestSuite::Tester::instance().registerTestCase(CORRADE_FUNCTION), [&](Corrade::Utility::Debug&& _CORRADE_HELPER_PASTE(expectFailIfDebug, __LINE__)) { \
+    Corrade::TestSuite::Tester::ExpectedFailure _CORRADE_HELPER_PASTE(expectedFailure, __LINE__){CORRADE_FUNCTION, [&](Corrade::Utility::Debug&& _CORRADE_HELPER_PASTE(expectFailIfDebug, __LINE__)) { \
         _CORRADE_HELPER_PASTE(expectFailIfDebug, __LINE__) << message;      \
-    }), condition)
+    }, condition}
 
 /** @hideinitializer
 @brief Print an info message
@@ -1986,9 +1960,9 @@ caveats. See @ref CORRADE_VERIFY() for details.
     @ref CORRADE_SKIP()
 */
 #define CORRADE_INFO(...)                                                   \
-    Corrade::TestSuite::Tester::instance().infoOrWarn(Corrade::TestSuite::Tester::Printer{(Corrade::TestSuite::Tester::instance().registerTestCase(CORRADE_FUNCTION), [&](Corrade::Utility::Debug&& _CORRADE_HELPER_PASTE(infoDebug, __LINE__)) { \
+    Corrade::TestSuite::Tester::instance().infoOrWarn(CORRADE_FUNCTION, __LINE__, Corrade::TestSuite::Tester::Printer{[&](Corrade::Utility::Debug&& _CORRADE_HELPER_PASTE(infoDebug, __LINE__)) { \
         _CORRADE_HELPER_PASTE(infoDebug, __LINE__) << __VA_ARGS__;          \
-    })}, __LINE__, false)
+    }}, false)
 
 /** @hideinitializer
 @brief Print a warning message
@@ -2010,9 +1984,9 @@ caveats. See @ref CORRADE_VERIFY() for details.
 @see @ref CORRADE_FAIL(), @ref CORRADE_FAIL_IF(), @ref CORRADE_SKIP()
 */
 #define CORRADE_WARN(...)                                                   \
-    Corrade::TestSuite::Tester::instance().infoOrWarn(Corrade::TestSuite::Tester::Printer{(Corrade::TestSuite::Tester::instance().registerTestCase(CORRADE_FUNCTION), [&](Corrade::Utility::Debug&& _CORRADE_HELPER_PASTE(infoDebug, __LINE__)) { \
+    Corrade::TestSuite::Tester::instance().infoOrWarn(CORRADE_FUNCTION, __LINE__, Corrade::TestSuite::Tester::Printer{[&](Corrade::Utility::Debug&& _CORRADE_HELPER_PASTE(infoDebug, __LINE__)) { \
         _CORRADE_HELPER_PASTE(infoDebug, __LINE__) << __VA_ARGS__;          \
-    })}, __LINE__, true)
+    }}, true)
 
 /** @hideinitializer
 @brief Explicitly fail a test case
@@ -2054,9 +2028,9 @@ caveats. See @ref CORRADE_VERIFY() for details.
    useful property here, making it consistent with the CORRADE_INFO() and
    CORRADE_WARN() macros. */
 #define CORRADE_FAIL(...)                                                   \
-    Corrade::TestSuite::Tester::instance().failIf(Corrade::TestSuite::Tester::Printer{(Corrade::TestSuite::Tester::instance().registerTestCase(CORRADE_FUNCTION, __LINE__), [&](Corrade::Utility::Debug&& _CORRADE_HELPER_PASTE(infoDebug, __LINE__)) { \
+    Corrade::TestSuite::Tester::instance().failIf(CORRADE_FUNCTION, __LINE__, Corrade::TestSuite::Tester::Printer{[&](Corrade::Utility::Debug&& _CORRADE_HELPER_PASTE(infoDebug, __LINE__)) { \
         _CORRADE_HELPER_PASTE(infoDebug, __LINE__) << __VA_ARGS__;          \
-    })}, true)
+    }}, true)
 
 /** @hideinitializer
 @brief Explicitly fail a test case if a condition is true
@@ -2081,9 +2055,9 @@ caveats. See @ref CORRADE_VERIFY() for details.
     @ref CORRADE_SKIP()
 */
 #define CORRADE_FAIL_IF(condition, message)                                 \
-    Corrade::TestSuite::Tester::instance().failIf(Corrade::TestSuite::Tester::Printer{(Corrade::TestSuite::Tester::instance().registerTestCase(CORRADE_FUNCTION, __LINE__), [&](Corrade::Utility::Debug&& _CORRADE_HELPER_PASTE(infoDebug, __LINE__)) { \
+    Corrade::TestSuite::Tester::instance().failIf(CORRADE_FUNCTION, __LINE__, Corrade::TestSuite::Tester::Printer{[&](Corrade::Utility::Debug&& _CORRADE_HELPER_PASTE(infoDebug, __LINE__)) { \
         _CORRADE_HELPER_PASTE(infoDebug, __LINE__) << message;              \
-    })}, condition)
+    }}, condition)
 
 /** @hideinitializer
 @brief Skip a test case
@@ -2108,9 +2082,9 @@ some caveats. See @ref CORRADE_VERIFY() for details.
     @ref CORRADE_FAIL_IF()
 */
 #define CORRADE_SKIP(...)                                                   \
-    Corrade::TestSuite::Tester::instance().skip(Corrade::TestSuite::Tester::Printer{(Corrade::TestSuite::Tester::instance().registerTestCase(CORRADE_FUNCTION), [&](Corrade::Utility::Debug&& _CORRADE_HELPER_PASTE(skipDebug, __LINE__)) { \
+    Corrade::TestSuite::Tester::instance().skip(CORRADE_FUNCTION, Corrade::TestSuite::Tester::Printer{[&](Corrade::Utility::Debug&& _CORRADE_HELPER_PASTE(skipDebug, __LINE__)) { \
         _CORRADE_HELPER_PASTE(skipDebug, __LINE__) << __VA_ARGS__;          \
-    })})
+    }})
 
 /** @hideinitializer
 @brief Skip a test case if Corrade asserts are disabled
@@ -2188,9 +2162,9 @@ also call it in a helper function or lambda called from inside a test case with
 some caveats. See @ref CORRADE_VERIFY() for details.
 */
 #define CORRADE_ITERATION(...)                                              \
-    Corrade::TestSuite::Tester::IterationPrinter _CORRADE_HELPER_PASTE(iterationPrinter, __LINE__){(Corrade::TestSuite::Tester::instance().registerTestCase(CORRADE_FUNCTION), [&](Corrade::Utility::Debug&& _CORRADE_HELPER_PASTE(iterationPrinterDebug, __LINE__)) { \
+    Corrade::TestSuite::Tester::IterationPrinter _CORRADE_HELPER_PASTE(iterationPrinter, __LINE__){CORRADE_FUNCTION, [&](Corrade::Utility::Debug&& _CORRADE_HELPER_PASTE(iterationPrinterDebug, __LINE__)) { \
         _CORRADE_HELPER_PASTE(iterationPrinterDebug, __LINE__) << __VA_ARGS__; \
-    })}
+    }}
 
 /** @hideinitializer
 @brief Run a benchmark in a test case
@@ -2217,21 +2191,19 @@ some caveats. See @ref CORRADE_VERIFY() for details.
 */
 #ifndef CORRADE_TARGET_MSVC
 #define CORRADE_BENCHMARK(batchSize)                                        \
-    Corrade::TestSuite::Tester::instance().registerTestCase(CORRADE_FUNCTION); \
-    for(CORRADE_UNUSED auto&& _CORRADE_HELPER_PASTE(benchmarkIteration, __func__): Corrade::TestSuite::Tester::instance().createBenchmarkRunner(batchSize))
+    for(CORRADE_UNUSED auto&& _CORRADE_HELPER_PASTE(benchmarkIteration, __func__): Corrade::TestSuite::Tester::instance().createBenchmarkRunner(CORRADE_FUNCTION, batchSize))
 #else
 /* MSVC warns about the benchmarkIteration variable being set but unused, no
    way around that except than disabling the warning */
 #define CORRADE_BENCHMARK(batchSize)                                        \
-    Corrade::TestSuite::Tester::instance().registerTestCase(CORRADE_FUNCTION); \
     for(                                                                    \
         __pragma(warning(push)) __pragma(warning(disable: 4189))            \
-        CORRADE_UNUSED auto&& _CORRADE_HELPER_PASTE(benchmarkIteration, __func__): Corrade::TestSuite::Tester::instance().createBenchmarkRunner(batchSize) \
+        CORRADE_UNUSED auto&& _CORRADE_HELPER_PASTE(benchmarkIteration, __func__): Corrade::TestSuite::Tester::instance().createBenchmarkRunner(CORRADE_FUNCTION, batchSize) \
         __pragma(warning(pop))                                              \
     )
 #endif
 
-template<class T, class U, class V> void Tester::compareWith(Comparator<T>& comparator, const char* actual, const U& actualValue, const char* expected, const V& expectedValue) {
+template<class T, class U, class V> void Tester::compareWith(const char* function, int line, Comparator<T>& comparator, const char* actual, const U& actualValue, const char* expected, const V& expectedValue) {
     /* Store (references to) possibly implicitly-converted values,
        otherwise the implicit conversion would when passing them to operator(),
        causing dead memory access later in printErrorMessage() */
@@ -2249,7 +2221,7 @@ template<class T, class U, class V> void Tester::compareWith(Comparator<T>& comp
         #endif
         ;
 
-    printComparisonMessageInternal(status, actual, expected,
+    printComparisonMessageInternal(function, line, status, actual, expected,
         [](void* comparator, ComparisonStatusFlags flags, Debug& out, const char* actual, const char* expected) {
             #ifndef CORRADE_BUILD_DEPRECATED
             static_cast<Comparator<T>*>(comparator)->printMessage(flags, out, actual, expected);
