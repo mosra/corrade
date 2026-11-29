@@ -761,7 +761,7 @@ void Tester::printTestCaseLabel(Debug& out, const char* const status, const Debu
     out << Debug::resetColor;
 }
 
-void Tester::printFileLineInfo(Debug& out, std::size_t line) {
+void Tester::printFileLineInfo(Debug& out, int line) {
     out << "at" << _state->testFilename << Debug::nospace << ":" << Debug::nospace << line;
     #ifdef CORRADE_SOURCE_LOCATION_BUILTINS_SUPPORTED
     /* Line from which the instance data come from. Can be set independently
