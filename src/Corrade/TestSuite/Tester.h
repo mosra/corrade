@@ -1467,9 +1467,8 @@ class CORRADE_TESTSUITE_EXPORT Tester {
            if any checks were made (failing the test if not) and these two
            macros don't actually check anything. */
         void infoOrWarn(const Printer& printer, std::size_t line, bool warn);
-        /* Called from CORRADE_FAIL_IF() */
+        /* Called from CORRADE_FAIL(), CORRADE_FAIL_IF() */
         void failIf(const Printer& printer, bool fail);
-
         /* For types with explicit bool conversion */
         template<class T> void failIf(const Printer& printer, T&& fail) {
             failIf(printer, fail ? true : false);
