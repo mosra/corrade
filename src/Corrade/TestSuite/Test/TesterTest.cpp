@@ -2276,19 +2276,28 @@ void TesterTest::verifyVarargs() {
 }
 
 void TesterTest::verifyExplicitBool() {
+    /* See also expectFailIfExplicitBool() and failIfExplicitBool() below */
+
     struct ExplicitTrue { explicit operator bool() const { return true; } };
     ExplicitTrue t;
     CORRADE_VERIFY(t);
-    CORRADE_VERIFY(ExplicitTrue());
+    CORRADE_VERIFY(ExplicitTrue{});
 
     struct ExplicitTrueNonConst { explicit operator bool() { return true; } };
     ExplicitTrueNonConst tc;
     CORRADE_VERIFY(tc);
-    CORRADE_VERIFY(ExplicitTrueNonConst());
+    CORRADE_VERIFY(ExplicitTrueNonConst{});
 
     struct ExplicitFalse { explicit operator bool() const { return false; } };
     ExplicitFalse f;
     CORRADE_VERIFY(!f);
+
+    /* operator bool() should get a precedence over operator!() */
+    struct ExplicitTrueButNegationAlsoTrue {
+        explicit operator bool() const { return true; }
+        bool operator!() const { return true; }
+    };
+    CORRADE_VERIFY(ExplicitTrueButNegationAlsoTrue{});
 }
 
 void TesterTest::compareNoCommonType() {
@@ -2341,6 +2350,8 @@ void TesterTest::compareNonCopyable() {
 }
 
 void TesterTest::expectFailIfExplicitBool() {
+    /* See also verifyExplicitBool() above and failIfExplicitBool() below */
+
     if(std::getenv("CORRADE_TEST_NO_XFAIL"))
         CORRADE_SKIP("Can't test with CORRADE_TEST_NO_XFAIL set.");
 
@@ -2365,9 +2376,21 @@ void TesterTest::expectFailIfExplicitBool() {
         CORRADE_EXPECT_FAIL_IF(ExplicitTrue{}, "");
         CORRADE_VERIFY(false);
     }
+
+    /* operator bool() should get a precedence over operator!() */
+    struct ExplicitTrueButNegationAlsoTrue {
+        explicit operator bool() const { return true; }
+        bool operator!() const { return true; }
+    };
+    {
+        CORRADE_EXPECT_FAIL_IF(ExplicitTrueButNegationAlsoTrue{}, "");
+        CORRADE_VERIFY(false);
+    }
 }
 
 void TesterTest::failIfExplicitBool() {
+    /* See also verifyExplicitBool() and expectFailIfExplicitBool() above */
+
     if(std::getenv("CORRADE_TEST_NO_XFAIL"))
         CORRADE_SKIP("Can't test with CORRADE_TEST_NO_XFAIL set.");
 
@@ -2389,6 +2412,16 @@ void TesterTest::failIfExplicitBool() {
     {
         CORRADE_EXPECT_FAIL("");
         CORRADE_FAIL_IF(ExplicitTrue{}, "");
+    }
+
+    /* operator bool() should get a precedence over operator!() */
+    struct ExplicitTrueButNegationAlsoTrue {
+        explicit operator bool() const { return true; }
+        bool operator!() const { return true; }
+    };
+    {
+        CORRADE_EXPECT_FAIL("");
+        CORRADE_FAIL_IF(ExplicitTrueButNegationAlsoTrue{}, "");
     }
 }
 
