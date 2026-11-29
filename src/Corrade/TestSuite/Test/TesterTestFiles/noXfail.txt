@@ -1,9 +1,9 @@
 Starting TesterTest::Test with 2 test cases...
-  FAIL [06] expectFail() at here.cpp:339
+  FAIL [06] expectFail() at here.cpp:353
         Values 2 + 2 and 5 are not the same, actual is
         4
         but expected
         5
-  FAIL [26] failIfExpected() at here.cpp:460
+  FAIL [26] failIfExpected() at here.cpp:474
         The value 7 is higher than 5
 Finished TesterTest::Test with 2 errors out of 2 checks.

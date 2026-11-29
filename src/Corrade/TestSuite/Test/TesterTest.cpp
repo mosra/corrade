@@ -216,6 +216,13 @@ struct Test: Tester {
     void macrosInASingleExpressionBlock();
     /* CORRADE_BENCHMARK() doesn't work in a single expression block */
 
+    void verifyInLeafNestedCheck();
+    void compareInLeafNestedCheck();
+    void failInLeafNestedCheck();
+    void verifyInNonLeafNestedCheck();
+    void compareInNonLeafNestedCheck();
+    void failInNonLeafNestedCheck();
+
     std::ostream* _out;
     int _i = 0;
 };
@@ -309,7 +316,14 @@ Test::Test(std::ostream* const out, const TesterConfiguration& configuration): T
                          &Test::benchmarkOnceEnd,
                          BenchmarkUnits::Bytes);
 
-    addTests({&Test::macrosInASingleExpressionBlock});
+    addTests({&Test::macrosInASingleExpressionBlock,
+
+              &Test::verifyInLeafNestedCheck,
+              &Test::compareInLeafNestedCheck,
+              &Test::failInLeafNestedCheck,
+              &Test::verifyInNonLeafNestedCheck,
+              &Test::compareInNonLeafNestedCheck,
+              &Test::failInNonLeafNestedCheck});
 }
 
 void Test::noMacros() {}
@@ -762,6 +776,126 @@ void Test::macrosInASingleExpressionBlock() {
     /* Has to be last! */
     if(true)
         CORRADE_SKIP("Expected here to test CORRADE_SKIP().");
+}
+
+void Test::verifyInLeafNestedCheck() {
+    CORRADE_VERIFY(true);  /* Capture correct function name */
+
+    /* If only the first recorded line number in nested verification macro
+       calls is used instead of the one that actually caused a failure, this
+       will report a wrong line. */
+
+    auto leaf = []{
+        CORRADE_INFO("The failure below should be reported at line" << __LINE__ + 1);
+        CORRADE_VERIFY(false);
+        return true;
+    };
+
+    auto nested = [&]{
+        CORRADE_VERIFY(leaf());
+        return true;
+    };
+
+    CORRADE_VERIFY(nested());
+}
+
+void Test::compareInLeafNestedCheck() {
+    CORRADE_VERIFY(true);  /* Capture correct function name */
+
+    /* Same as above, just using CORRADE_COMPARE() instead of CORRADE_VERIFY() */
+
+    auto leaf = []{
+        CORRADE_INFO("The failure below should be reported at line" << __LINE__ + 1);
+        CORRADE_COMPARE(false, true);
+        return true;
+    };
+
+    auto nested = [&]{
+        CORRADE_VERIFY(leaf());
+        return true;
+    };
+
+    CORRADE_VERIFY(nested());
+}
+
+void Test::failInLeafNestedCheck() {
+    CORRADE_VERIFY(true);  /* Capture correct function name */
+
+    /* Same as above, just using CORRADE_FAIL() instead of CORRADE_VERIFY() */
+
+    auto leaf = []{
+        CORRADE_FAIL("The failure should be reported at line" << __LINE__);
+        return true;
+    };
+
+    auto nested = [&]{
+        CORRADE_VERIFY(leaf());
+        return true;
+    };
+
+    CORRADE_VERIFY(nested());
+}
+
+void Test::verifyInNonLeafNestedCheck() {
+    CORRADE_VERIFY(true);  /* Capture correct function name */
+
+    /* If line number from the most-nested verification macro call gets used
+       instead of the one that actually caused a failure, this will report a
+       wrong line. */
+
+    auto leaf = []{
+        CORRADE_VERIFY(true);
+        return false;
+    };
+
+    auto nested = [&]{
+        CORRADE_INFO("The failure below should be reported at line" << __LINE__ + 1);
+        CORRADE_VERIFY(leaf());
+        return true;
+    };
+
+    CORRADE_VERIFY(nested());
+}
+
+void Test::compareInNonLeafNestedCheck() {
+    CORRADE_VERIFY(true);  /* Capture correct function name */
+
+    /* If line number from the most-nested verification macro call gets used
+       instead of the one that actually caused a failure, this will report a
+       wrong line. */
+
+    auto leaf = []{
+        CORRADE_VERIFY(true);
+        return false;
+    };
+
+    auto nested = [&]{
+        CORRADE_INFO("The failure below should be reported at line" << __LINE__ + 1);
+        CORRADE_COMPARE(leaf(), true);
+        return true;
+    };
+
+    CORRADE_VERIFY(nested());
+}
+
+void Test::failInNonLeafNestedCheck() {
+    CORRADE_VERIFY(true);  /* Capture correct function name */
+
+    /* If line number from the most-nested verification macro call gets used
+       instead of the one that actually caused a failure, this will report a
+       wrong line. */
+
+    auto leaf = []{
+        CORRADE_VERIFY(true);
+        return false;
+    };
+
+    auto nested = [&]{
+        CORRADE_FAIL_IF(!leaf(), "The failure should be reported at line" << __LINE__);
+        return true;
+    };
+
+    CORRADE_VERIFY(nested());
 }
 
 struct TesterTest: Tester {

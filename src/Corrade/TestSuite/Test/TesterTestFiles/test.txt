@@ -1,65 +1,65 @@
-Starting TesterTest::Test with 65 test cases...
+Starting TesterTest::Test with 71 test cases...
      ? [01] <unknown>()
     OK [02] trueExpression()
-  FAIL [03] falseExpression() at here.cpp:322
+  FAIL [03] falseExpression() at here.cpp:336
         Expression 5 != 5 failed.
     OK [04] equal()
-  FAIL [05] nonEqual() at here.cpp:332
+  FAIL [05] nonEqual() at here.cpp:346
         Values a and b are not the same, actual is
         5
         but expected
         3
- XFAIL [06] expectFail() at here.cpp:339
+ XFAIL [06] expectFail() at here.cpp:353
         The world is not mad yet. 2 + 2 and 5 failed the comparison.
- XFAIL [06] expectFail() at here.cpp:340
+ XFAIL [06] expectFail() at here.cpp:354
         The world is not mad yet. Expression false == true failed.
      ? [07] expectFailNoChecks()
      ? [08] expectFailIfNoChecks()
- XPASS [09] unexpectedPassExpression() at here.cpp:369
+ XPASS [09] unexpectedPassExpression() at here.cpp:383
         Expression true == true was expected to fail.
- XPASS [10] unexpectedPassEqual() at here.cpp:374
+ XPASS [10] unexpectedPassEqual() at here.cpp:388
         2 + 2 and 4 were expected to fail the comparison.
     OK [11] compareAs()
-  FAIL [12] compareAsFail() at here.cpp:382
+  FAIL [12] compareAsFail() at here.cpp:396
         Length of actual "meh" doesn't match length of expected "hello" with epsilon 0
     OK [13] compareWith()
-  FAIL [14] compareWithFail() at here.cpp:390
+  FAIL [14] compareWithFail() at here.cpp:404
         Length of actual "You rather GTFO" doesn't match length of expected "hello" with epsilon 9
-  FAIL [15] compareImplicitConversionFail() at here.cpp:395
+  FAIL [15] compareImplicitConversionFail() at here.cpp:409
         Values "holla" and hello are not the same, actual is
         holla
         but expected
         hello
-  WARN [16] compareWarning() at here.cpp:406
+  WARN [16] compareWarning() at here.cpp:420
         This is a warning when comparing "a.txt" and "b.txt"
   INFO [17] compareMessage()
         This is a message when comparing "a.txt" and "b.txt"
     OK [18] compareSaveDiagnostic()
   INFO [19] info()
         The value is 7
-  WARN [20] warn() at here.cpp:425
+  WARN [20] warn() at here.cpp:439
         The value 7 is higher than 5
   INFO [21] infoWarnNoChecks()
         This test talks
-  WARN [21] infoWarnNoChecks() at here.cpp:434
+  WARN [21] infoWarnNoChecks() at here.cpp:448
         Instead of testing!!!
      ? [21] infoWarnNoChecks()
-  FAIL [22] fail() at here.cpp:438
+  FAIL [22] fail() at here.cpp:452
         This test case never passes.
- XFAIL [23] failExpected() at here.cpp:443
+ XFAIL [23] failExpected() at here.cpp:457
         This test case does pass. Condition failed.
-  FAIL [24] failIf() at here.cpp:448
+  FAIL [24] failIf() at here.cpp:462
         The value 7 is higher than 5
     OK [25] failIfNot()
- XFAIL [26] failIfExpected() at here.cpp:460
+ XFAIL [26] failIfExpected() at here.cpp:474
         Our values are high. Condition failed.
- XPASS [27] failIfUnexpectedlyNot() at here.cpp:467
+ XPASS [27] failIfUnexpectedlyNot() at here.cpp:481
         Failure was expected to happen.
   SKIP [28] skip()
         This testcase is skipped.
-  FAIL [29] iteration() at here.cpp:481 (iteration JOHN is the name, 1)
+  FAIL [29] iteration() at here.cpp:495 (iteration JOHN is the name, 1)
         Expression !std::isupper(name[i]) failed.
-  FAIL [30] iterationScope() at here.cpp:500
+  FAIL [30] iterationScope() at here.cpp:514
         Values 2 + 2 and 5 are not the same, actual is
         4
         but expected
@@ -82,7 +82,7 @@ Starting TesterTest::Test with 65 test cases...
        [41] tearing down...
      ? [41] <unknown>()
        [42] setting up...
-  FAIL [42] setupTeardownFail() at here.cpp:569
+  FAIL [42] setupTeardownFail() at here.cpp:583
         Expression false failed.
        [42] tearing down...
        [43] setting up...
@@ -91,7 +91,7 @@ Starting TesterTest::Test with 65 test cases...
        [43] tearing down...
     OK [44] instancedTest(zero)
     OK [45] instancedTest(1)
-  FAIL [46] instancedTest(two) at here.cpp:593
+  FAIL [46] instancedTest(two) at here.cpp:607
         Values data.value*data.value*data.value and data.result are not the same, actual is
         125
         but expected
@@ -105,7 +105,7 @@ Starting TesterTest::Test with 65 test cases...
 4
     OK [49] repeatedTest()@5
      ? [50] <unknown>()@50
-  FAIL [51] repeatedTestFail()@18 at here.cpp:604
+  FAIL [51] repeatedTestFail()@18 at here.cpp:618
         Expression _i++ < 17 failed.
   SKIP [52] repeatedTestSkip()@29
         Too late.
@@ -120,7 +120,7 @@ Starting TesterTest::Test with 65 test cases...
        [54] tearing down...
      ? [54] <unknown>()@2
        [55] setting up...
-  FAIL [55] repeatedTestSetupTeardownFail()@1 at here.cpp:619
+  FAIL [55] repeatedTestSetupTeardownFail()@1 at here.cpp:633
         Expression false failed.
        [55] tearing down...
        [56] setting up...
@@ -146,27 +146,53 @@ Benchmark end: 500
  BENCH [61] (no data)        B benchmarkNoMacro(this is gonna fail)@1x0
   SKIP [62] benchmarkSkip()@1
         Can't verify the measurements anyway.
- XFAIL [63] macrosInALambda() at here.cpp:693 (iteration 37)
+ XFAIL [63] macrosInALambda() at here.cpp:707 (iteration 37)
         Expected here to test CORRADE_EXPECT_FAIL(). Expression false failed.
   INFO [63] macrosInALambda()
         Expected here to test CORRADE_INFO().
-  WARN [63] macrosInALambda() at here.cpp:696
+  WARN [63] macrosInALambda() at here.cpp:710
         Expected here to test CORRADE_WARN().
- XFAIL [63] macrosInALambda() at here.cpp:701
+ XFAIL [63] macrosInALambda() at here.cpp:715
         Expected here to test CORRADE_FAIL(). Condition failed.
- XFAIL [63] macrosInALambda() at here.cpp:705
+ XFAIL [63] macrosInALambda() at here.cpp:719
         Expected here to test CORRADE_FAIL_IF(). Condition failed.
   SKIP [63] macrosInALambda()
         Expected here to test CORRADE_SKIP().
  BENCH [64] 348.36          kB benchmarkMacrosInALambda()@1x1
   INFO [65] macrosInASingleExpressionBlock()
         Expected here to test CORRADE_INFO().
-  WARN [65] macrosInASingleExpressionBlock() at here.cpp:749
+  WARN [65] macrosInASingleExpressionBlock() at here.cpp:763
         Expected here to test CORRADE_WARN().
- XFAIL [65] macrosInASingleExpressionBlock() at here.cpp:754
+ XFAIL [65] macrosInASingleExpressionBlock() at here.cpp:768
         Expected here to test CORRADE_FAIL(). Condition failed.
- XFAIL [65] macrosInASingleExpressionBlock() at here.cpp:759
+ XFAIL [65] macrosInASingleExpressionBlock() at here.cpp:773
         Expected here to test CORRADE_FAIL_IF(). Condition failed.
   SKIP [65] macrosInASingleExpressionBlock()
         Expected here to test CORRADE_SKIP().
-Finished TesterTest::Test with 18 errors out of 83 checks. 10 test cases didn't contain any checks!
+  INFO [66] verifyInLeafNestedCheck()
+        The failure below should be reported at line 790
+  FAIL [66] verifyInLeafNestedCheck() at here.cpp:790
+        Expression false failed.
+  INFO [67] compareInLeafNestedCheck()
+        The failure below should be reported at line 809
+  FAIL [67] compareInLeafNestedCheck() at here.cpp:809
+        Values false and true are not the same, actual is
+        false
+        but expected
+        true
+  FAIL [68] failInLeafNestedCheck() at here.cpp:827
+        The failure should be reported at line 827
+  INFO [69] verifyInNonLeafNestedCheck()
+        The failure below should be reported at line 853
+  FAIL [69] verifyInNonLeafNestedCheck() at here.cpp:853
+        Expression leaf() failed.
+  INFO [70] compareInNonLeafNestedCheck()
+        The failure below should be reported at line 874
+  FAIL [70] compareInNonLeafNestedCheck() at here.cpp:874
+        Values leaf() and true are not the same, actual is
+        false
+        but expected
+        true
+  FAIL [71] failInNonLeafNestedCheck() at here.cpp:894
+        The failure should be reported at line 894
+Finished TesterTest::Test with 24 errors out of 98 checks. 10 test cases didn't contain any checks!
