@@ -1,0 +1,4 @@
+Starting TesterTest::Test with 1 test cases...
+  INFO [19] info() at here.cpp:418
+        The value is 7
+Finished TesterTest::Test with 0 errors out of 1 checks.

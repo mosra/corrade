@@ -1968,11 +1968,12 @@ some caveats. See @ref CORRADE_VERIFY() for details.
 @m_since_latest
 
 Compared to using @relativeref{Corrade,Utility::Debug} directly, the message
-will be prefixed with @cb{.ansi} [1;39mINFO @ce, test case name and file/line
-info to be clear where the message comes from. This then replaces the usual
-@cb{.ansi} [1;39mOK @ce, which isn't printed to avoid redundancy in the
-output. The message can be formatted in the same way as in
-@ref CORRADE_ASSERT(), including stream output operators:
+will be prefixed with @cb{.ansi} [1;39mINFO @ce and a test case name to have
+it clear where the message comes from, and if `-v` / `--verbose` is specified
+a file/line info as well. This then replaces the usual @cb{.ansi} [1;39mOK @ce,
+which isn't printed to avoid redundancy in the output. The message can be
+formatted in the same way as in @ref CORRADE_ASSERT(), including stream output
+operators:
 
 @snippet TestSuite.cpp CORRADE_INFO
 

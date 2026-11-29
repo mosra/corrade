@@ -853,7 +853,13 @@ void Tester::printComparisonMessageInternal(ComparisonStatusFlags flags, const c
             flags & ComparisonStatusFlag::Warning ? "  WARN" : "  INFO",
             flags & ComparisonStatusFlag::Warning ? Debug::Color::Yellow : Debug::Color::Default,
             Debug::Color::Default);
-        printFileLineInfo(out);
+        /* Print file/line info only in case of a warning or if verbose output
+           is enabled, for info messages with a non-verbose output it'd be just
+           noise */
+        if((flags & ComparisonStatusFlag::Warning) || _state->verbose)
+            printFileLineInfo(out);
+        else
+            out << Debug::newline;
         out << "       ";
         printer(comparator, flags, out, actual, expected);
     }
@@ -898,7 +904,13 @@ void Tester::infoOrWarn(const Printer& printer, std::size_t line, bool warn) {
         warn ? "  WARN" : "  INFO",
         warn ? Debug::Color::Yellow : Debug::Color::Default,
         Debug::Color::Default);
-    printFileLineInfo(out, line);
+    /* Print file/line info only in case of a warning or if verbose output is
+       enabled, for info messages with a non-verbose output it'd be just
+       noise */
+    if(warn || _state->verbose)
+        printFileLineInfo(out, line);
+    else
+        out << Debug::newline;
     out << "       " << *printer._data;
 }
 

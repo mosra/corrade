@@ -797,6 +797,8 @@ struct TesterTest: Tester {
     void noXfail();
     void noCatch();
 
+    void verbose();
+
     /* warning and message verified in test() already */
     void compareMessageVerboseDisabled();
     void compareMessageVerboseEnabled();
@@ -878,6 +880,8 @@ TesterTest::TesterTest() {
               &TesterTest::abortOnFailSkip,
               &TesterTest::noXfail,
               &TesterTest::noCatch,
+
+              &TesterTest::verbose,
 
               &TesterTest::compareMessageVerboseDisabled,
               &TesterTest::compareMessageVerboseEnabled,
@@ -1447,6 +1451,35 @@ void TesterTest::noCatch() {
     CORRADE_VERIFY(failed);
     CORRADE_COMPARE_AS(out.str(),
         Utility::Path::join(TEST_DIR, "TesterTestFiles/noCatch.txt"),
+        Compare::StringToFile);
+}
+
+void TesterTest::verbose() {
+    if(std::getenv("CORRADE_TEST_SHUFFLE"))
+        CORRADE_SKIP("Can't test with CORRADE_TEST_SHUFFLE set.");
+    if(std::getenv("CORRADE_TEST_REPEAT_EVERY"))
+        CORRADE_SKIP("Can't test with CORRADE_TEST_REPEAT_EVERY set.");
+    if(std::getenv("CORRADE_TEST_REPEAT_ALL"))
+        CORRADE_SKIP("Can't test with CORRADE_TEST_REPEAT_ALL set.");
+
+    /* Certain functionality, such as CORRADE_INFO(), has different output when
+       running with --verbose. Verbose-specific output in benchmarks is tested
+       in benchmarkCpuScalingWarningVerbose*() and benchmarkDebugBuildNote()
+       instead. */
+
+    std::stringstream out;
+
+    const char* argv[] = { "", "--color", "off", "--only", "19", "-v" };
+    int argc = Containers::arraySize(argv);
+    Tester::registerArguments(argc, argv);
+
+    Test t{&out};
+    t.registerTest("here.cpp", "TesterTest::Test");
+    int result = t.exec(this, &out, &out);
+
+    CORRADE_COMPARE(result, 0);
+    CORRADE_COMPARE_AS(out.str(),
+        Utility::Path::join(TEST_DIR, "TesterTestFiles/verbose.txt"),
         Compare::StringToFile);
 }
 
