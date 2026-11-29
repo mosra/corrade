@@ -1453,7 +1453,11 @@ class CORRADE_TESTSUITE_EXPORT Tester {
             return compareWith<T, U, V>(comparator, actual, actualValue, expected, expectedValue);
         }
 
-        template<class T> void verify(const char* expression, T&& value);
+        template<class T> void verify(const char* expression, T&& value) {
+            /* Not using !! to prefer operator bool() if it's there. See the
+               TesterTest::verifyExplicitBool() and others for details. */
+            verifyInternal(expression, bool(value));
+        }
 
         /* Called from CORRADE_TEST_MAIN(). The filename is __FILE__ and name
            is a stringified class name, thus they're assumed to be global. */
@@ -2255,12 +2259,6 @@ template<class T, class U, class V> void Tester::compareWith(Comparator<T>& comp
             Implementation::printMessage<Comparator<T>>(*static_cast<Comparator<T>*>(comparator), flags, out, actual, expected);
             #endif
         }, Implementation::diagnosticSaver<T>(), &comparator);
-}
-
-template<class T> void Tester::verify(const char* expression, T&& value) {
-    if(value)
-        verifyInternal(expression, true);
-    else verifyInternal(expression, false);
 }
 
 }}
