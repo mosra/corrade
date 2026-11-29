@@ -129,7 +129,7 @@ void TestCaseDescriptionSourceLocationTest::test() {
     /* Print to visually verify coloring */
     {
         Debug{} << "======================== visual color verification start =======================";
-        const char* argv[] = { "" };
+        const char* argv[] = { "", "-v" };
         int argc = Containers::arraySize(argv);
         Tester::registerArguments(argc, argv);
         Test t;
@@ -141,8 +141,8 @@ void TestCaseDescriptionSourceLocationTest::test() {
     std::stringstream out;
 
     /* Disable automatic colors to ensure we have the same behavior
-      everywhere */
-    const char* argv[] = { "", "--color", "off" };
+       everywhere */
+    const char* argv[] = { "", "--color", "off", "-v" };
     int argc = Containers::arraySize(argv);
     Tester::registerArguments(argc, argv);
     Test t;

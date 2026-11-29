@@ -85,6 +85,7 @@ corrade_add_test(TestSuiteTesterTest TesterTest.cpp
         TesterTestFiles/skipTests.txt
         TesterTestFiles/test.txt
         TesterTestFiles/testName.txt
+        TesterTestFiles/verbose.txt
 
         TesterTestFiles/cpu-governor-performance.txt
         TesterTestFiles/cpu-governor-powersave.txt)

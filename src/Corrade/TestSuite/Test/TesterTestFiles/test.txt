@@ -32,14 +32,14 @@ Starting TesterTest::Test with 65 test cases...
         hello
   WARN [16] compareWarning() at here.cpp:406
         This is a warning when comparing "a.txt" and "b.txt"
-  INFO [17] compareMessage() at here.cpp:402
+  INFO [17] compareMessage()
         This is a message when comparing "a.txt" and "b.txt"
     OK [18] compareSaveDiagnostic()
-  INFO [19] info() at here.cpp:418
+  INFO [19] info()
         The value is 7
   WARN [20] warn() at here.cpp:425
         The value 7 is higher than 5
-  INFO [21] infoWarnNoChecks() at here.cpp:433
+  INFO [21] infoWarnNoChecks()
         This test talks
   WARN [21] infoWarnNoChecks() at here.cpp:434
         Instead of testing!!!
@@ -148,7 +148,7 @@ Benchmark end: 500
         Can't verify the measurements anyway.
  XFAIL [63] macrosInALambda() at here.cpp:693 (iteration 37)
         Expected here to test CORRADE_EXPECT_FAIL(). Expression false failed.
-  INFO [63] macrosInALambda() at here.cpp:695
+  INFO [63] macrosInALambda()
         Expected here to test CORRADE_INFO().
   WARN [63] macrosInALambda() at here.cpp:696
         Expected here to test CORRADE_WARN().
@@ -159,7 +159,7 @@ Benchmark end: 500
   SKIP [63] macrosInALambda()
         Expected here to test CORRADE_SKIP().
  BENCH [64] 348.36          kB benchmarkMacrosInALambda()@1x1
-  INFO [65] macrosInASingleExpressionBlock() at here.cpp:747
+  INFO [65] macrosInASingleExpressionBlock()
         Expected here to test CORRADE_INFO().
   WARN [65] macrosInASingleExpressionBlock() at here.cpp:749
         Expected here to test CORRADE_WARN().
