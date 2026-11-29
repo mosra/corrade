@@ -1484,7 +1484,7 @@ template<> CORRADE_NEVER_INLINE CORRADE_ENABLE(SSE42) int callInstructionFor<Cpu
 #endif
 #ifdef CORRADE_ENABLE_POPCNT
 template<> CORRADE_NEVER_INLINE CORRADE_ENABLE(POPCNT) int callInstructionFor<Cpu::PopcntT>() {
-    /* Just pocnt alone; using volatile to prevent this from being folded into
+    /* Just popcnt alone; using volatile to prevent this from being folded into
        a constant */
     volatile unsigned int a = 0x0005c1a6;
     unsigned int count = _mm_popcnt_u32(a);
@@ -1509,7 +1509,7 @@ template<> CORRADE_NEVER_INLINE CORRADE_ENABLE(LZCNT) int callInstructionFor<Cpu
 #endif
 #ifdef CORRADE_ENABLE_BMI1
 template<> CORRADE_NEVER_INLINE CORRADE_ENABLE(BMI1) int callInstructionFor<Cpu::Bmi1T>() {
-    /* Just lzcnt alone; using volatile to prevent this from being folded into
+    /* Just tzcnt alone; using volatile to prevent this from being folded into
        a constant */
     volatile int a = 0x6583a000; /* 0x0005c1a6 but bit-reversed */
     /* GCC and Clang have __tzcnt_u32() as well, but MSVC has only a single
@@ -1526,8 +1526,8 @@ template<> CORRADE_NEVER_INLINE CORRADE_ENABLE(BMI1) int callInstructionFor<Cpu:
 #endif
 #ifdef CORRADE_ENABLE_BMI2
 template<> CORRADE_NEVER_INLINE CORRADE_ENABLE(BMI2) int callInstructionFor<Cpu::Bmi2T>() {
-    /* Just _bzhi_u32 alone; using volatile to prevent this from being folded into
-       a constant */
+    /* Just _bzhi_u32 alone; using volatile to prevent this from being folded
+       into a constant */
     volatile unsigned a = 0xffffffffu;
     /* Clearing 13 highest bits (i.e., bit 19 and up) */
     unsigned int count = _bzhi_u32(a, 19);
