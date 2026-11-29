@@ -1619,7 +1619,7 @@ class CORRADE_TESTSUITE_EXPORT Tester {
         /* Used from CORRADE_INFO() / CORRADE_WARN() which don't count as
            checks and thus don't record line info so it has to be supplied in a
            different way */
-        CORRADE_TESTSUITE_LOCAL void printFileLineInfo(Debug& out, std::size_t line);
+        CORRADE_TESTSUITE_LOCAL void printFileLineInfo(Debug& out, int line);
         void verifyInternal(const char* expression, bool value);
         void printComparisonMessageInternal(ComparisonStatusFlags flags, const char* actual, const char* expected, void(*printer)(void*, ComparisonStatusFlags, Debug&, const char*, const char*), void(*saver)(void*, ComparisonStatusFlags, Debug&, const Containers::StringView&), void* comparator);
 
