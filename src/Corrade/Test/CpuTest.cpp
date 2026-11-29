@@ -1384,6 +1384,11 @@ void CpuTest::benchmarkTagDispatchedExternalLibraryEveryCall() {
    defined for whatever reason. */
 template<class T> int callInstructionFor() {
     CORRADE_SKIP("No CORRADE_ENABLE_* macro for" << Cpu::features<T>() << "on this compiler");
+    #if defined(CORRADE_TARGET_GCC) && __GNUC__ < 14
+    /* GCC < 14 for some reason ignores the [[noreturn]] from the above macro,
+       complaining that there's no return statement... */
+    return 0;
+    #endif
 }
 /* The goal here is to use instructions that would make the compilation fail
    on GCC and default flags (i.e., no -march=native etc.) if the
