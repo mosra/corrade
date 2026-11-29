@@ -915,6 +915,8 @@ void Tester::infoOrWarn(const Printer& printer, std::size_t line, bool warn) {
 }
 
 void Tester::failIf(const Printer& printer, const bool fail) {
+    ++_state->checkCount;
+
     if(_state->expectedFailure && fail) {
         Debug out{_state->logOutput, _state->useColor};
         printTestCaseLabel(out, " XFAIL", Debug::Color::Yellow, Debug::Color::Default);
