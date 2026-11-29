@@ -1490,7 +1490,7 @@ class CORRADE_TESTSUITE_EXPORT Tester {
             private:
                 friend Tester;
 
-                Printer();
+                explicit Printer();
                 Debug debug();
 
                 /* Don't want to include the whole String in this header */
@@ -1525,7 +1525,7 @@ class CORRADE_TESTSUITE_EXPORT Tester {
             private:
                 friend Tester;
 
-                IterationPrinter();
+                explicit IterationPrinter();
 
                 IterationPrinter* _parent;
         };
