@@ -180,8 +180,8 @@ struct Tester::TesterState {
     Containers::String testName, testCaseName, testCaseTemplateName,
         testCaseDescription, benchmarkName;
     std::size_t testCaseId{~std::size_t{}}, testCaseInstanceId{~std::size_t{}},
-        testCaseRepeatId{~std::size_t{}}, benchmarkBatchSize{}, testCaseLine{},
-        checkCount{}, benchmarkCount{}, diagnosticCount{};
+        testCaseRepeatId{~std::size_t{}}, benchmarkBatchSize{}, checkCount{},
+        benchmarkCount{}, diagnosticCount{};
     #ifdef CORRADE_SOURCE_LOCATION_BUILTINS_SUPPORTED
     /* Comes from TestCaseDescriptionSourceLocation */
     std::size_t testCaseDataLine{};
@@ -565,7 +565,6 @@ benchmark types:
 
             /* Print the repeat ID only if we are repeating */
             _state->testCaseRepeatId = repeatCount == 1 ? ~std::size_t{} : i;
-            _state->testCaseLine = 0;
             _state->testCaseName = {};
             _state->testCaseTemplateName = {};
             _state->testCase = &testCase;
@@ -790,11 +789,8 @@ void Tester::printFileLineInfo(Debug& out, int line) {
     out << Debug::newline;
 }
 
-void Tester::printFileLineInfo(Debug& out) {
-    printFileLineInfo(out, _state->testCaseLine);
-}
-
-void Tester::verifyInternal(const char* expression, bool expressionValue) {
+void Tester::verifyInternal(const char* filename, int line, const char* expression, bool expressionValue) {
+    registerTestCase(filename);
     ++_state->checkCount;
 
     /* If the expression is true or the failure is expected, done */
@@ -804,7 +800,7 @@ void Tester::verifyInternal(const char* expression, bool expressionValue) {
     } else if(!expressionValue) {
         Debug out{_state->logOutput, _state->useColor};
         printTestCaseLabel(out, " XFAIL", Debug::Color::Yellow, Debug::Color::Default);
-        printFileLineInfo(out);
+        printFileLineInfo(out, line);
         out << "       " << *_state->expectedFailure->_data << "Expression"
             << expression << "failed.";
         return;
@@ -813,7 +809,7 @@ void Tester::verifyInternal(const char* expression, bool expressionValue) {
     /* Otherwise print message to error output and throw exception */
     Error out{_state->errorOutput, _state->useColor};
     printTestCaseLabel(out, _state->expectedFailure ? " XPASS" : "  FAIL", Debug::Color::Red, Debug::Color::Default);
-    printFileLineInfo(out);
+    printFileLineInfo(out, line);
     out << "        Expression" << expression;
     if(!_state->expectedFailure)
         out << "failed.";
@@ -821,7 +817,8 @@ void Tester::verifyInternal(const char* expression, bool expressionValue) {
     throw Exception();
 }
 
-void Tester::printComparisonMessageInternal(ComparisonStatusFlags flags, const char* actual, const char* expected, void(*printer)(void*, ComparisonStatusFlags, Debug&, const char*, const char*), void(*saver)(void*, ComparisonStatusFlags, Debug&, const Containers::StringView&), void* comparator) {
+void Tester::printComparisonMessageInternal(const char* function, int line, ComparisonStatusFlags flags, const char* actual, const char* expected, void(*printer)(void*, ComparisonStatusFlags, Debug&, const char*, const char*), void(*saver)(void*, ComparisonStatusFlags, Debug&, const Containers::StringView&), void* comparator) {
+    registerTestCase(function);
     ++_state->checkCount;
 
     /* If verbose output is not enabled, remove verbose stuff from comparison
@@ -833,7 +830,7 @@ void Tester::printComparisonMessageInternal(ComparisonStatusFlags flags, const c
     if(_state->expectedFailure && (flags & ComparisonStatusFlag::Failed)) {
         Debug out{_state->logOutput, _state->useColor};
         printTestCaseLabel(out, " XFAIL", Debug::Color::Yellow, Debug::Color::Default);
-        printFileLineInfo(out);
+        printFileLineInfo(out, line);
         out << "       " << *_state->expectedFailure->_data << actual << "and"
             << expected << "failed the comparison.";
 
@@ -843,7 +840,7 @@ void Tester::printComparisonMessageInternal(ComparisonStatusFlags flags, const c
         /** @todo deduplicate this with fail()? */
         Error out{_state->errorOutput, _state->useColor};
         printTestCaseLabel(out, _state->expectedFailure ? " XPASS" : "  FAIL", Debug::Color::Red, Debug::Color::Default);
-        printFileLineInfo(out);
+        printFileLineInfo(out, line);
         out << "       ";
         if(!_state->expectedFailure)
             printer(comparator, flags, out, actual, expected);
@@ -864,7 +861,7 @@ void Tester::printComparisonMessageInternal(ComparisonStatusFlags flags, const c
            is enabled, for info messages with a non-verbose output it'd be just
            noise */
         if((flags & ComparisonStatusFlag::Warning) || _state->verbose)
-            printFileLineInfo(out);
+            printFileLineInfo(out, line);
         else
             out << Debug::newline;
         out << "       ";
@@ -905,7 +902,9 @@ void Tester::registerTest(const char* filename, const char* name, bool isDebugBu
     _state->isDebugBuild = isDebugBuild;
 }
 
-void Tester::infoOrWarn(const Printer& printer, std::size_t line, bool warn) {
+void Tester::infoOrWarn(const char* function, int line, const Printer& printer, bool warn) {
+    registerTestCase(function);
+
     Debug out{_state->logOutput, _state->useColor};
     printTestCaseLabel(out,
         warn ? "  WARN" : "  INFO",
@@ -921,13 +920,14 @@ void Tester::infoOrWarn(const Printer& printer, std::size_t line, bool warn) {
     out << "       " << *printer._data;
 }
 
-void Tester::failIf(const Printer& printer, const bool fail) {
+void Tester::failIf(const char* function, int line, const Printer& printer, const bool fail) {
+    registerTestCase(function);
     ++_state->checkCount;
 
     if(_state->expectedFailure && fail) {
         Debug out{_state->logOutput, _state->useColor};
         printTestCaseLabel(out, " XFAIL", Debug::Color::Yellow, Debug::Color::Default);
-        printFileLineInfo(out);
+        printFileLineInfo(out, line);
         /** @todo this is extremely uninformative, implement the verbose output
             for XFAIL/XPASS at least, or figure out a better way to report
             this */
@@ -938,7 +938,7 @@ void Tester::failIf(const Printer& printer, const bool fail) {
     if(bool(_state->expectedFailure) != fail) {
         Error out{_state->errorOutput, _state->useColor};
         printTestCaseLabel(out, _state->expectedFailure ? " XPASS" : "  FAIL", Debug::Color::Red, Debug::Color::Default);
-        printFileLineInfo(out);
+        printFileLineInfo(out, line);
         out << "       ";
         if(!_state->expectedFailure)
             out << *printer._data;
@@ -947,7 +947,9 @@ void Tester::failIf(const Printer& printer, const bool fail) {
     }
 }
 
-void Tester::skip(const Printer& printer) {
+void Tester::skip(const char* function, const Printer& printer) {
+    registerTestCase(function);
+
     Debug out{_state->logOutput, _state->useColor};
     printTestCaseLabel(out, "  SKIP", Debug::Color::Default, Debug::Color::Default);
     out << Debug::newline << "       " << *printer._data;
@@ -1085,21 +1087,17 @@ void Tester::setBenchmarkName(const char* const name) {
     setBenchmarkName(Containers::StringView{name});
 }
 
-void Tester::registerTestCase(const char* name) {
+void Tester::registerTestCase(const char* function) {
     CORRADE_ASSERT(_state->testCase,
         "TestSuite::Tester: using verification macros outside of test cases is not allowed", );
 
-    /* The name is CORRADE_FUNCTION, thus assumed to be global */
+    /* The function is CORRADE_FUNCTION, thus assumed to be global */
     if(!_state->testCaseName)
-        _state->testCaseName = Containers::String::nullTerminatedGlobalView(Containers::StringView{name, Containers::StringViewFlag::Global});
+        _state->testCaseName = Containers::String::nullTerminatedGlobalView(Containers::StringView{function, Containers::StringViewFlag::Global});
 }
 
-void Tester::registerTestCase(const char* name, int line) {
-    registerTestCase(name);
-    _state->testCaseLine = line;
-}
-
-Tester::BenchmarkRunner Tester::createBenchmarkRunner(const std::size_t batchSize) {
+Tester::BenchmarkRunner Tester::createBenchmarkRunner(const char* function, const std::size_t batchSize) {
+    registerTestCase(function);
     /* Note that this is incremented for every repeated iteration, thus the
        value has no practical use besides checking that a benchmark got run at
        all */
@@ -1155,8 +1153,9 @@ Tester::Printer::Printer(): _data{InPlaceInit} {}
 
 Tester::Printer::~Printer() = default;
 
-Tester::ExpectedFailure::ExpectedFailure(const bool enabled) {
+Tester::ExpectedFailure::ExpectedFailure(const char* function, const bool enabled) {
     Tester& instance = Tester::instance();
+    instance.registerTestCase(function);
     if(!enabled || instance._state->expectedFailuresDisabled)
         return;
     /** @todo some assert to avoid multiple active expected failures at the same time */
@@ -1167,8 +1166,9 @@ Tester::ExpectedFailure::~ExpectedFailure() {
     Tester::instance()._state->expectedFailure = nullptr;
 }
 
-Tester::IterationPrinter::IterationPrinter() {
+Tester::IterationPrinter::IterationPrinter(const char* function) {
     Tester& instance = Tester::instance();
+    instance.registerTestCase(function);
     /* Insert itself into the list of iteration printers */
     _parent = instance._state->iterationPrinter;
     instance._state->iterationPrinter = this;
