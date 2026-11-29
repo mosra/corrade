@@ -252,7 +252,8 @@ if(CORRADE_WITH_UTILITY)
         set_target_properties(CorradeUtility PROPERTIES POSITION_INDEPENDENT_CODE ON)
     endif()
 
-    # Path::libraryLocation() needs this
+    # Path::libraryLocation() needs this. On dynamic builds the dependency gets
+    # likely pulled in implicitly, on static builds it might not.
     if(CORRADE_TARGET_UNIX)
         target_link_libraries(CorradeUtility PUBLIC ${CMAKE_DL_LIBS})
     endif()
@@ -282,6 +283,7 @@ if(CORRADE_WITH_UTILITY)
             ${CorradeUtility_GracefulAssert_SRCS})
         target_include_directories(CorradeUtilityTestLib PUBLIC
             $<TARGET_PROPERTY:CorradeUtility,INTERFACE_INCLUDE_DIRECTORIES>)
+        # This deals with linking to CMAKE_DL_LIBS on Unix, log on Android, etc
         target_link_libraries(CorradeUtilityTestLib PUBLIC
             $<TARGET_PROPERTY:CorradeUtility,INTERFACE_LINK_LIBRARIES>)
         target_compile_definitions(CorradeUtilityTestLib PRIVATE "CORRADE_GRACEFUL_ASSERT")

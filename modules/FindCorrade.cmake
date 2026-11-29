@@ -747,7 +747,9 @@ foreach(_component ${Corrade_FIND_COMPONENTS})
                 set_property(TARGET Corrade::${_component} APPEND PROPERTY INTERFACE_COMPILE_OPTIONS -fno-strict-aliasing)
             endif()
 
-            # Path::libraryLocation() needs this
+            # Path::libraryLocation() needs this. On dynamic builds the
+            # dependency gets likely pulled in implicitly, on static builds it
+            # might not.
             if(CORRADE_TARGET_UNIX)
                 set_property(TARGET Corrade::${_component} APPEND PROPERTY
                     INTERFACE_LINK_LIBRARIES ${CMAKE_DL_LIBS})
