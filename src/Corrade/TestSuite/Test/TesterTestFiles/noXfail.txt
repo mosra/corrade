@@ -6,4 +6,4 @@ Starting TesterTest::Test with 2 test cases...
         5
   FAIL [26] failIfExpected() at here.cpp:460
         The value 7 is higher than 5
-Finished TesterTest::Test with 2 errors out of 1 checks.
+Finished TesterTest::Test with 2 errors out of 2 checks.

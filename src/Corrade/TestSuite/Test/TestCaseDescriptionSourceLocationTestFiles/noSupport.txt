@@ -13,4 +13,4 @@ Starting TestCaseDescriptionSourceLocationTest::Test with 7 test cases...
         This message shouldn't have data location info anymore
   INFO [7] resetWithoutLine(seventy) at here.cpp:89
         This message has the data location info
-Finished TestCaseDescriptionSourceLocationTest::Test with 2 errors out of 1 checks.
+Finished TestCaseDescriptionSourceLocationTest::Test with 2 errors out of 7 checks.

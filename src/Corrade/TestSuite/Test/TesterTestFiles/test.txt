@@ -169,4 +169,4 @@ Benchmark end: 500
         Expected here to test CORRADE_FAIL_IF(). Condition failed.
   SKIP [65] macrosInASingleExpressionBlock()
         Expected here to test CORRADE_SKIP().
-Finished TesterTest::Test with 18 errors out of 73 checks. 10 test cases didn't contain any checks!
+Finished TesterTest::Test with 18 errors out of 83 checks. 10 test cases didn't contain any checks!
