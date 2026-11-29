@@ -1531,9 +1531,8 @@ class CORRADE_TESTSUITE_EXPORT Tester {
         };
 
         /* Called from all CORRADE_*() verification/skip/... macros. The
-           variant without line info is for macros that shouldn't count as
-           checks (such as CORRADE_ITERATION()) and thus if a test case
-           contains only those, it should be reported as an error.
+           variant without line info is for macros that don't print file/line
+           info (such as CORRADE_ITERATION()).
 
            The name is CORRADE_FUNCTION and thus assumed to be global. */
         void registerTestCase(const char* name);
@@ -1618,9 +1617,8 @@ class CORRADE_TESTSUITE_EXPORT Tester {
         CORRADE_TESTSUITE_LOCAL void printTestCaseLabel(Debug& out, const char* status, Debug::Color statusColor, Debug::Color labelColor);
         CORRADE_TESTSUITE_LOCAL void printFileLineInfo(Debug& out);
         /* Used from CORRADE_INFO() / CORRADE_WARN() which don't count as
-           checks and thus don't record line info (which is then used to detect
-           whether any checks were made, yeah I know, abusing irrelevant state
-           for this) so it has to be supplied in a different way */
+           checks and thus don't record line info so it has to be supplied in a
+           different way */
         CORRADE_TESTSUITE_LOCAL void printFileLineInfo(Debug& out, std::size_t line);
         void verifyInternal(const char* expression, bool value);
         void printComparisonMessageInternal(ComparisonStatusFlags flags, const char* actual, const char* expected, void(*printer)(void*, ComparisonStatusFlags, Debug&, const char*, const char*), void(*saver)(void*, ComparisonStatusFlags, Debug&, const Containers::StringView&), void* comparator);
@@ -2219,13 +2217,13 @@ some caveats. See @ref CORRADE_VERIFY() for details.
 */
 #ifndef CORRADE_TARGET_MSVC
 #define CORRADE_BENCHMARK(batchSize)                                        \
-    Corrade::TestSuite::Tester::instance().registerTestCase(CORRADE_FUNCTION, __LINE__); \
+    Corrade::TestSuite::Tester::instance().registerTestCase(CORRADE_FUNCTION); \
     for(CORRADE_UNUSED auto&& _CORRADE_HELPER_PASTE(benchmarkIteration, __func__): Corrade::TestSuite::Tester::instance().createBenchmarkRunner(batchSize))
 #else
 /* MSVC warns about the benchmarkIteration variable being set but unused, no
    way around that except than disabling the warning */
 #define CORRADE_BENCHMARK(batchSize)                                        \
-    Corrade::TestSuite::Tester::instance().registerTestCase(CORRADE_FUNCTION, __LINE__); \
+    Corrade::TestSuite::Tester::instance().registerTestCase(CORRADE_FUNCTION); \
     for(                                                                    \
         __pragma(warning(push)) __pragma(warning(disable: 4189))            \
         CORRADE_UNUSED auto&& _CORRADE_HELPER_PASTE(benchmarkIteration, __func__): Corrade::TestSuite::Tester::instance().createBenchmarkRunner(batchSize) \

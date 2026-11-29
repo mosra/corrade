@@ -181,7 +181,7 @@ struct Tester::TesterState {
         testCaseDescription, benchmarkName;
     std::size_t testCaseId{~std::size_t{}}, testCaseInstanceId{~std::size_t{}},
         testCaseRepeatId{~std::size_t{}}, benchmarkBatchSize{}, testCaseLine{},
-        checkCount{}, diagnosticCount{};
+        checkCount{}, benchmarkCount{}, diagnosticCount{};
     #ifdef CORRADE_SOURCE_LOCATION_BUILTINS_SUPPORTED
     /* Comes from TestCaseDescriptionSourceLocation */
     std::size_t testCaseDataLine{};
@@ -554,6 +554,10 @@ benchmark types:
         /* Array with benchmark measurements */
         Containers::Array<std::uint64_t> measurements{ValueInit, testCase.type != TestCaseType::Test ? repeatCount : 0};
 
+        /* Remember the total check & benchmark count before to detect tests
+           that don't actually verify anything */
+        const std::size_t checkBenchmarkCountBefore = _state->checkCount + _state->benchmarkCount;
+
         bool aborted = false, skipped = false;
         for(std::size_t i = 0; i != repeatCount && !aborted; ++i) {
             if(testCase.setup)
@@ -583,7 +587,7 @@ benchmark types:
                     aborted = true;
                     Error out{_state->errorOutput, _state->useColor};
                     printTestCaseLabel(out, " THROW", Debug::Color::Red,
-                        _state->testCaseLine ? Debug::Color::Default : Debug::Color::Yellow);
+                        _state->checkCount + _state->benchmarkCount == checkBenchmarkCountBefore ? Debug::Color::Yellow : Debug::Color::Default);
                     /* The file/line info is available but useless because the
                        exception definitely doesn't come from there, thus not
                        printing it. Also not doing ++noCheckCount because the
@@ -619,7 +623,7 @@ benchmark types:
         /* Print success message if the test case wasn't failed/skipped */
         if(!aborted) {
             /* No testing/benchmark macros called */
-            if(!_state->testCaseLine) {
+            if(_state->checkCount + _state->benchmarkCount == checkBenchmarkCountBefore) {
                 Debug out{logOutput, _state->useColor};
                 printTestCaseLabel(out, "     ?", Debug::Color::Yellow, Debug::Color::Yellow);
                 ++noCheckCount;
@@ -688,7 +692,10 @@ benchmark types:
         }
     }
 
-    /* Print the final wrap-up */
+    /* Print the final wrap-up. Note that _state->benchmarkCount isn't used for
+       anything because it's incremented for every of all repeated benchmark
+       runs, it's really just an internal counter to discover test cases that
+       don't do anything useful. */
     Debug out(logOutput, _state->useColor);
     if(abortedOnFail) {
         out << Debug::boldColor(Debug::Color::Red) << "Aborted"
@@ -1093,6 +1100,11 @@ void Tester::registerTestCase(const char* name, int line) {
 }
 
 Tester::BenchmarkRunner Tester::createBenchmarkRunner(const std::size_t batchSize) {
+    /* Note that this is incremented for every repeated iteration, thus the
+       value has no practical use besides checking that a benchmark got run at
+       all */
+    ++_state->benchmarkCount;
+
     CORRADE_ASSERT(_state->testCase,
         "TestSuite::Tester: using benchmark macros outside of test cases is not allowed",
         (BenchmarkRunner{nullptr, nullptr}));
