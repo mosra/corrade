@@ -1015,6 +1015,7 @@ void StringViewTest::compareEquality() {
     /* Comparison with an empty view (which is nullptr) */
     StringView empty;
     CORRADE_VERIFY(empty == empty);
+    CORRADE_VERIFY(!(empty != empty));
     CORRADE_VERIFY(a != empty);
     CORRADE_VERIFY(empty != a);
 
@@ -1936,6 +1937,10 @@ void StringViewTest::hasPrefixEmpty() {
     CORRADE_VERIFY(!""_s.hasPrefix("overcomplicated"));
     CORRADE_VERIFY("overcomplicated"_s.hasPrefix(""));
     CORRADE_VERIFY(""_s.hasPrefix(""));
+    /* Verify that it works also with null views on either side */
+    CORRADE_VERIFY(""_s.hasPrefix(StringView{}));
+    CORRADE_VERIFY(StringView{}.hasPrefix(""));
+    CORRADE_VERIFY(StringView{}.hasPrefix(StringView{}));
 
     CORRADE_VERIFY(!""_s.hasPrefix('a'));
     CORRADE_VERIFY(!""_s.hasPrefix('\0'));
@@ -1959,6 +1964,10 @@ void StringViewTest::hasSuffixEmpty() {
     CORRADE_VERIFY(!""_s.hasSuffix("overcomplicated"));
     CORRADE_VERIFY("overcomplicated"_s.hasSuffix(""));
     CORRADE_VERIFY(""_s.hasSuffix(""));
+    /* Verify that it works also with null views on either side */
+    CORRADE_VERIFY(""_s.hasSuffix(StringView{}));
+    CORRADE_VERIFY(StringView{}.hasSuffix(""));
+    CORRADE_VERIFY(StringView{}.hasSuffix(StringView{}));
 
     CORRADE_VERIFY(!""_s.hasSuffix('a'));
     CORRADE_VERIFY(!""_s.hasSuffix('\0'));
