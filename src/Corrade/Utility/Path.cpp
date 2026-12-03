@@ -1349,7 +1349,7 @@ bool copy(const Containers::StringView from, const Containers::StringView to) {
 void MapDeleter::operator()(const char* const data, const std::size_t size) {
     #ifdef CORRADE_TARGET_UNIX
     if(data && munmap(const_cast<char*>(data), size) == -1)
-        Error() << "Utility::Path: can't unmap memory-mapped file";
+        Error{} << "Utility::Path: can't unmap memory-mapped file";
     if(_fd)
         close(_fd);
     #elif defined(CORRADE_TARGET_WINDOWS) && !defined(CORRADE_TARGET_WINDOWS_RT)

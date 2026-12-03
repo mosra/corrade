@@ -318,7 +318,7 @@ Containers::String resourceCompileFrom(const Containers::StringView name, const 
         i.e., an explicit flag to create it if it doesn't exist or some such,
         with the default behavior being an error */
     if(!Path::exists(configurationFile)) {
-        Error() << "    Error: file" << configurationFile << "does not exist";
+        Error{} << "    Error: file" << configurationFile << "does not exist";
         return {};
     }
 
@@ -327,7 +327,7 @@ Containers::String resourceCompileFrom(const Containers::StringView name, const 
 
     /* Group name */
     if(!conf.hasValue("group")) {
-        Error() << "    Error: group name is not specified";
+        Error{} << "    Error: group name is not specified";
         return {};
     }
     const Containers::StringView group = conf.value<Containers::StringView>("group");
@@ -354,7 +354,7 @@ Containers::String resourceCompileFrom(const Containers::StringView name, const 
         const Containers::StringView filename = file->value<Containers::StringView>("filename");
         const Containers::StringView alias = file->hasValue("alias") ? file->value<Containers::StringView>("alias") : filename;
         if(filename.isEmpty() || alias.isEmpty()) {
-            Error() << "    Error: filename or alias of file" << fileData.size()+1 << "in group" << group << "is empty";
+            Error{} << "    Error: filename or alias of file" << fileData.size()+1 << "in group" << group << "is empty";
             return {};
         }
 
@@ -372,7 +372,7 @@ Containers::String resourceCompileFrom(const Containers::StringView name, const 
 
         Containers::Optional<Containers::Array<char>> contents = Path::read(Path::join(path, filename));
         if(!contents) {
-            Error() << "    Error: cannot open file" << filename << "of file" << fileData.size()+1 << "in group" << group;
+            Error{} << "    Error: cannot open file" << filename << "of file" << fileData.size()+1 << "in group" << group;
             return {};
         }
         arrayAppend(fileData, InPlaceInit, alias, nullTerminated, align, *std::move(contents));
@@ -387,7 +387,7 @@ Containers::String resourceCompileFrom(const Containers::StringView name, const 
 Containers::String resourceCompileSingle(const Containers::StringView name, const Containers::StringView filename) {
     const Containers::Optional<Containers::Array<char>> data = Path::read(filename);
     if(!data) {
-        Error() << "    Error: cannot open file" << filename;
+        Error{} << "    Error: cannot open file" << filename;
         return {};
     }
 

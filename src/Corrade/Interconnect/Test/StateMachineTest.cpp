@@ -93,18 +93,18 @@ void StateMachineTest::test() {
     Debug redirectDebug{&out};
 
     Interconnect::connect(m, &StateMachine::entered<State::Start>,
-        [](State s) { Debug() << "start entered, previous" << std::uint8_t(s); });
+        [](State s) { Debug{} << "start entered, previous" << std::uint8_t(s); });
     Interconnect::connect(m, &StateMachine::exited<State::Start>,
-        [](State s) { Debug() << "start exited, next" << std::uint8_t(s); });
+        [](State s) { Debug{} << "start exited, next" << std::uint8_t(s); });
     Interconnect::connect(m, &StateMachine::entered<State::End>,
-        [](State s) { Debug() << "end entered, previous" << std::uint8_t(s); });
+        [](State s) { Debug{} << "end entered, previous" << std::uint8_t(s); });
     Interconnect::connect(m, &StateMachine::exited<State::End>,
-        [](State s) { Debug() << "end exited, next" << std::uint8_t(s); });
+        [](State s) { Debug{} << "end exited, next" << std::uint8_t(s); });
 
     Interconnect::connect(m, &StateMachine::stepped<State::End, State::Start>,
-        []() { Debug() << "going from end to start"; });
+        []() { Debug{} << "going from end to start"; });
     Interconnect::connect(m, &StateMachine::stepped<State::Start, State::End>,
-        []() { Debug() << "going from start to end"; });
+        []() { Debug{} << "going from start to end"; });
 
     m.step(Input::KeyA)
      .step(Input::KeyB);

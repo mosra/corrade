@@ -1160,9 +1160,9 @@ void DebugTest::scopedOutput() {
         CORRADE_VERIFY(Warning::output() == &warning1);
         CORRADE_VERIFY(Error::output() == &error1);
 
-        Debug() << "hello";
-        Warning() << "crazy";
-        Error() << "world";
+        Debug{} << "hello";
+        Warning{} << "crazy";
+        Error{} << "world";
 
         {
             Debug redirectD2{&debug2};
@@ -1173,27 +1173,27 @@ void DebugTest::scopedOutput() {
             CORRADE_VERIFY(Warning::output() == &warning2);
             CORRADE_VERIFY(Error::output() == &error2);
 
-            Debug() << "well";
-            Warning() << "that";
-            Error() << "smells";
+            Debug{} << "well";
+            Warning{} << "that";
+            Error{} << "smells";
         }
 
         CORRADE_VERIFY(Debug::output() == &debug1);
         CORRADE_VERIFY(Warning::output() == &warning1);
         CORRADE_VERIFY(Error::output() == &error1);
 
-        Debug() << "how";
-        Warning() << "are";
-        Error() << "you?";
+        Debug{} << "how";
+        Warning{} << "are";
+        Error{} << "you?";
     }
 
     CORRADE_VERIFY(!Debug::output());
     CORRADE_VERIFY(!Warning::output());
     CORRADE_VERIFY(!Error::output());
 
-    Debug() << "anyone";
-    Warning() << "hears";
-    Error() << "me?";
+    Debug{} << "anyone";
+    Warning{} << "hears";
+    Error{} << "me?";
 
     CORRADE_COMPARE(debug1.str(), "hello\nhow\n");
     CORRADE_COMPARE(warning1.str(), "crazy\nare\n");

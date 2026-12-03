@@ -300,7 +300,7 @@ void ArgumentsTest::environment() {
 
     /* Verify that it doesn't crash, at least */
     std::vector<std::string> list = Arguments::environment();
-    if(!list.empty()) Debug()
+    if(!list.empty()) Debug{}
         << "Environment variables found:" << list.size() << Debug::newline
         << "One environment variable:" << list[list.size()/2];
 

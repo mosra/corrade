@@ -637,7 +637,7 @@ bool Arguments::tryParse(const int argc, const char* const* const argv) {
                     if(_parseErrorCallback(*this, ParseError::InvalidShortArgument, std::string{key}))
                         continue;
 
-                    Error() << "Invalid command-line argument" << std::string("-") + key;
+                    Error{} << "Invalid command-line argument" << std::string("-") + key;
                     return false;
                 }
 
@@ -650,14 +650,14 @@ bool Arguments::tryParse(const int argc, const char* const* const argv) {
                         if(_parseErrorCallback(*this, ParseError::InvalidShortArgument, argv[i] + 1))
                             continue;
 
-                        Error() << "Invalid command-line argument" << argv[i] << std::string("(did you mean -") + argv[i] + "?)";
+                        Error{} << "Invalid command-line argument" << argv[i] << std::string("(did you mean -") + argv[i] + "?)";
                         return false;
                     }
 
                     if(_parseErrorCallback(*this, ParseError::UnknownShortArgument, std::string{key}))
                         continue;
 
-                    Error() << "Unknown command-line argument" << std::string("-") + key;
+                    Error{} << "Unknown command-line argument" << std::string("-") + key;
                     return false;
                 }
 
@@ -709,7 +709,7 @@ bool Arguments::tryParse(const int argc, const char* const* const argv) {
                     if(_parseErrorCallback(*this, ParseError::InvalidArgument, key))
                         continue;
 
-                    Error() << "Invalid command-line argument" << std::string("--") + key;
+                    Error{} << "Invalid command-line argument" << std::string("--") + key;
                     return false;
                 }
 
@@ -728,7 +728,7 @@ bool Arguments::tryParse(const int argc, const char* const* const argv) {
                     if(_parseErrorCallback(*this, ParseError::UnknownArgument, key))
                         continue;
 
-                    Error() << "Unknown command-line argument" << std::string("--") + key;
+                    Error{} << "Unknown command-line argument" << std::string("--") + key;
                     return false;
                 }
 
@@ -828,7 +828,7 @@ bool Arguments::tryParse(const int argc, const char* const* const argv) {
 
     /* Expected value, but none given */
     if(valueFor && !_parseErrorCallback(*this, ParseError::MissingValue, valueFor->key)) {
-        Error() << "Missing value for command-line argument" << keyName(*valueFor);
+        Error{} << "Missing value for command-line argument" << keyName(*valueFor);
         return false;
     }
 
@@ -904,7 +904,7 @@ bool Arguments::tryParse(const int argc, const char* const* const argv) {
 
         /* Argument was not parsed and it was not the final optional one */
         if(parsedArguments[i] != true && _finalOptionalArgument != i && !_parseErrorCallback(*this, ParseError::MissingArgument, _entries[i].key)) {
-            Error() << "Missing command-line argument" << keyName(_entries[i]);
+            Error{} << "Missing command-line argument" << keyName(_entries[i]);
             success = false;
         }
     }

@@ -896,7 +896,7 @@ void Test::function() {
     Debug redirectDebug{&out};
 
     Postman postman;
-    Connection connection = Interconnect::connect(postman, &Postman::newMessage, [](int, Containers::StringView message) { Debug() << message; });
+    Connection connection = Interconnect::connect(postman, &Postman::newMessage, [](int, Containers::StringView message) { Debug{} << message; });
 
     postman.newMessage(0, "hello");
     CORRADE_COMPARE(out, "hello\n");

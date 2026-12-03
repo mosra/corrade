@@ -894,7 +894,7 @@ inline Debug& operator!(Debug&& debug) { return debug; }
 #endif
 
 #ifndef DOXYGEN_GENERATING_OUTPUT
-/* so Debug() << value works */
+/* so Debug{} << value works */
 template<class T> inline Debug& operator<<(Debug&& debug, const T& value) {
     return debug << value;
 }

@@ -186,13 +186,13 @@ p.addTransitions({
 
 /* [StateMachine-connect] */
 Interconnect::connect(p, &Printer::entered<State::Ready>,
-    [](State) { Utility::Debug() << "Printer is ready."; });
+    [](State) { Utility::Debug{} << "Printer is ready."; });
 Interconnect::connect(p, &Printer::entered<State::Finished>,
-    [](State) { Utility::Debug() << "Finished. Please take the document."; });
+    [](State) { Utility::Debug{} << "Finished. Please take the document."; });
 Interconnect::connect(p, &Printer::entered<State::Printing>,
-    [](State) { Utility::Debug() << "Starting the print..."; });
+    [](State) { Utility::Debug{} << "Starting the print..."; });
 Interconnect::connect(p, &Printer::exited<State::Printing>,
-    [](State) { Utility::Debug() << "Finishing the print..."; });
+    [](State) { Utility::Debug{} << "Finishing the print..."; });
 /* [StateMachine-connect] */
 
 /* [StateMachine-step] */

@@ -118,7 +118,7 @@ bool Configuration::parse(Containers::StringView in) {
     /* Parse file */
     std::pair<Containers::StringView, const char*> parsed = parse(in, this, {});
     if(parsed.second) {
-        Error() << "Utility::Configuration::Configuration():" << parsed.second;
+        Error{} << "Utility::Configuration::Configuration():" << parsed.second;
         clear();
         return false;
     }
@@ -288,7 +288,7 @@ bool Configuration::save(const std::string& filename) {
     if(Path::write(filename, Containers::StringView{out.str()}))
         return true;
 
-    Error() << "Utility::Configuration::save(): cannot open file" << filename;
+    Error{} << "Utility::Configuration::save(): cannot open file" << filename;
     return false;
 }
 

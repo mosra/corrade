@@ -514,7 +514,7 @@ switch(event.type()) {
     } break;
 
     case EventType::TouchSwipe:
-        Debug() << "Unimplemented.";
+        Debug{} << "Unimplemented.";
         break;
 }
 @endcode
@@ -536,7 +536,7 @@ switch(type) {
     case Type::LongLong:    size = 128; break;
 
     default:
-        Error() << "Unknown type";
+        Error{} << "Unknown type";
         size = 0;
 }
 
@@ -550,7 +550,7 @@ switch(type) {
 } // warning: Type::Int not handled in switch statement
 
 if(!size)
-    Error() << "Unknown type";
+    Error{} << "Unknown type";
 @endcode
 
 @subsubsection corrade-coding-style-cpp-keywords Class member and function keywords

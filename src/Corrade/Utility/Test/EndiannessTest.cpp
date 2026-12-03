@@ -63,12 +63,12 @@ EndiannessTest::EndiannessTest() {
 void EndiannessTest::endianness() {
     #ifdef CORRADE_TARGET_BIG_ENDIAN
     CORRADE_VERIFY(Endianness::isBigEndian());
-    Debug() << "Big endian system";
+    Debug{} << "Big endian system";
     #define current bigEndian
     #define other littleEndian
     #else
     CORRADE_VERIFY(!Endianness::isBigEndian());
-    Debug() << "Little endian system";
+    Debug{} << "Little endian system";
     #define current littleEndian
     #define other bigEndian
     #endif

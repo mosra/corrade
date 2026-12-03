@@ -603,7 +603,7 @@ LoadState AbstractManager::load(const Containers::StringView plugin) {
         #endif
     }
 
-    Utility::Error() << "PluginManager::Manager::load(): plugin" << plugin
+    Utility::Error{} << "PluginManager::Manager::load(): plugin" << plugin
         #ifndef CORRADE_PLUGINMANAGER_NO_DYNAMIC_PLUGIN_SUPPORT
         << "is not static and was not found in" << _state->pluginDirectory;
         #else
@@ -909,7 +909,7 @@ LoadState AbstractManager::unload(const Containers::StringView plugin) {
         #endif
     }
 
-    Utility::Error() << "PluginManager::Manager::unload(): plugin" << plugin << "was not found";
+    Utility::Error{} << "PluginManager::Manager::unload(): plugin" << plugin << "was not found";
     return LoadState::NotFound;
 }
 
