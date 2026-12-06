@@ -132,7 +132,7 @@ void SystemTest::memoryUsage() {
        pages. On Android (the emulator at least) it increases the usage by
        whole 10 MB instead of 8, so have a larger delta. */
     #ifdef CORRADE_TARGET_ANDROID
-    std::size_t delta = 11*1024*1024;
+    std::size_t delta = 3*1024*1024;
     #else
     std::size_t delta = 32*1024;
     #endif
