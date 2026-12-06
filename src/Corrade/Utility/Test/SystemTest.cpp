@@ -28,14 +28,24 @@
 #include "Corrade/Utility/System.h"
 
 #if defined(CORRADE_TARGET_LINUX) || (defined(CORRADE_TARGET_WINDOWS) && !defined(CORRADE_TARGET_WINDOWS_RT))
+#include "Corrade/Containers/Array.h"
 #include "Corrade/Containers/Optional.h"
+#include "Corrade/Containers/ScopeGuard.h"
 #include "Corrade/Containers/String.h"
 #include "Corrade/TestSuite/Compare/Numeric.h"
-#endif
-#ifdef CORRADE_TARGET_LINUX
-#include "Corrade/Containers/Array.h"
 #include "Corrade/Utility/Path.h"
 #include "Corrade/Utility/String.h"
+/** @todo clean this up once the never-reallocating growable allocator exists
+    that would do virtual memory reserving internally without having to include
+    nasty headers */
+#ifdef CORRADE_TARGET_LINUX
+#include <sys/mman.h> /* mmap() */
+#endif
+#ifdef CORRADE_TARGET_WINDOWS
+#include <windows.h> /* VirtualAlloc() */
+#endif
+
+#include "configure.h"
 #endif
 
 /* No __has_feature on GCC: https://gcc.gnu.org/bugzilla/show_bug.cgi?id=60512
@@ -58,6 +68,8 @@ struct SystemTest: TestSuite::Tester {
     void sleep();
     #if defined(CORRADE_TARGET_LINUX) || (defined(CORRADE_TARGET_WINDOWS) && !defined(CORRADE_TARGET_WINDOWS_RT))
     void memoryUsage();
+    void memoryUsageMapped();
+    void memoryUsageReserved();
     #endif
 };
 
@@ -66,6 +78,8 @@ SystemTest::SystemTest() {
               &SystemTest::sleep,
               #if defined(CORRADE_TARGET_LINUX) || (defined(CORRADE_TARGET_WINDOWS) && !defined(CORRADE_TARGET_WINDOWS_RT))
               &SystemTest::memoryUsage,
+              &SystemTest::memoryUsageMapped,
+              &SystemTest::memoryUsageReserved,
               #endif
               });
 }
@@ -157,6 +171,61 @@ void SystemTest::memoryUsage() {
     #endif
     CORRADE_COMPARE_WITH(finally->virtualSize(),
         before->virtualSize(),
+        TestSuite::Compare::around(32*1024));
+}
+
+void SystemTest::memoryUsageMapped() {
+    CORRADE_VERIFY(Path::make(SYSTEM_WRITE_TEST_DIR));
+    const Containers::String filename = Path::join(SYSTEM_WRITE_TEST_DIR, "mappedFile");
+    if(Path::exists(filename))
+        CORRADE_VERIFY(Path::remove(filename));
+
+    Containers::Optional<System::MemoryUsage> before = System::memoryUsage();
+    CORRADE_VERIFY(before);
+    CORRADE_VERIFY(before->virtualSize());
+
+    Containers::Optional<Containers::Array<char, Path::MapDeleter>> mappedFile = Path::mapWrite(Path::join(SYSTEM_WRITE_TEST_DIR, "mappedFile"), 8*1024*1024);
+    CORRADE_VERIFY(mappedFile);
+
+    /* The virtual size should include also the memory-mapped file, not just
+       regular allocations */
+    Containers::Optional<System::MemoryUsage> after = System::memoryUsage();
+    CORRADE_VERIFY(after);
+    CORRADE_COMPARE_WITH(after->virtualSize(),
+        before->virtualSize() + 8*1024*1024,
+        TestSuite::Compare::around(32*1024));
+}
+
+void SystemTest::memoryUsageReserved() {
+    Containers::Optional<System::MemoryUsage> before = System::memoryUsage();
+    CORRADE_VERIFY(before);
+    CORRADE_VERIFY(before->virtualSize());
+
+    /** @todo clean this up once the never-reallocating growable allocator
+        exists that would do this internally without having to include nasty
+        headers */
+    #ifdef CORRADE_TARGET_LINUX
+    void* memory = mmap(nullptr, 8*1024*1024, PROT_NONE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0);
+    CORRADE_VERIFY(memory != MAP_FAILED);
+    Containers::ScopeGuard unmap{memory, [](void* memory) {
+        CORRADE_INTERNAL_ASSERT_OUTPUT(munmap(memory, 8*1024*1024) == 0);
+    }};
+    #elif defined(CORRADE_TARGET_WINDOWS)
+    void* memory = VirtualAlloc(nullptr, 8*1024*1024, MEM_RESERVE, PAGE_NOACCESS);
+    CORRADE_VERIFY(memory);
+    Containers::ScopeGuard unmap{memory, [](void* memory) {
+        CORRADE_INTERNAL_ASSERT_OUTPUT(VirtualFree(memory, 0, MEM_RELEASE));
+    }};
+    #else
+    #error mosra messed up
+    #endif
+
+    /* The virtual size should include also the reserved but unused memory, not
+       just regular allocations */
+    Containers::Optional<System::MemoryUsage> after = System::memoryUsage();
+    CORRADE_VERIFY(after);
+    CORRADE_COMPARE_WITH(after->virtualSize(),
+        before->virtualSize() + 8*1024*1024,
         TestSuite::Compare::around(32*1024));
 }
 #endif
