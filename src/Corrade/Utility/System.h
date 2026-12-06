@@ -108,9 +108,9 @@ class MemoryUsage {
 
 Note that accuracy of the returned values depends on the system, page size used
 by the process and other factors. Similarly, the query itself may potentially
-affect the memory usage report due to text parsing overhead. As such the query
-is meant mainly for informational purposes, not for tracking the exact size of
-used memory.
+affect the memory usage report due to overhead from text parsing or iterating
+through virtual memory regions. As such the query is meant mainly for
+informational purposes, not for tracking the exact size of used memory.
 
 If an error occurs, which can happen on Linux if `/proc/self/stat` is
 inaccessible due to overly restrictive VMs for example, prints a message to

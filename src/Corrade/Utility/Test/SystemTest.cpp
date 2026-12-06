@@ -144,9 +144,13 @@ void SystemTest::memoryUsage() {
     /* The reported size should increase roughly as much. Give it a 32 kB
        slack, should be enough headroom even on systems with larger default
        pages. On Android (the emulator at least) it increases the usage by
-       whole 10 MB instead of 8, so have a larger delta. */
+       whole 10 MB instead of 8, so have a larger delta, on Windows it's also
+       slightly coarser as there it additionally depends on debug heap being
+       present or not, etc. */
     #ifdef CORRADE_TARGET_ANDROID
     std::size_t delta = 3*1024*1024;
+    #elif defined(CORRADE_TARGET_WINDOWS)
+    std::size_t delta = 80*1024;
     #else
     std::size_t delta = 32*1024;
     #endif
