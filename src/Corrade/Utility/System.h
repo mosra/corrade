@@ -83,7 +83,11 @@ Returned by @ref memoryUsage().
 */
 class MemoryUsage {
     public:
-        /** @brief Size of virtual memory used, in bytes */
+        /**
+         * @brief Size of virtual memory used, in bytes
+         *
+         * The size includes also all mapped and reserved memory.
+         */
         std::size_t virtualSize() { return _virtualSize; }
 
     private:

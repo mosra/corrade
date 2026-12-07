@@ -90,10 +90,11 @@ Containers::Optional<MemoryUsage> memoryUsage() {
     }
 
     /* According to https://man.archlinux.org/man/proc_pid_stat.5.en, virtual
-       memory size is column 23 starting from 1, so 0-based index 22. Older
-       kernel versions report less columns but there should be at least those,
-       and we also expect the number to parse correctly. Can't really verify
-       failures, so an assert it is. */
+       memory size (equivalent to the VmSize line in /proc/self/status) is
+       column 23 starting from 1, so 0-based index 22. Older kernel versions
+       report less columns but there should be at least those, and we also
+       expect the number to parse correctly. Can't really verify failures, so
+       an assert it is. */
     Containers::Array<Containers::StringView> split = stat->split(' ');
     CORRADE_INTERNAL_ASSERT(split.size() > 22);
     std::size_t size;
@@ -120,6 +121,8 @@ Containers::Optional<MemoryUsage> memoryUsage() {
     std::size_t size = 0;
     MEMORY_BASIC_INFORMATION information;
     for(const char* address = nullptr; VirtualQuery(address, &information, sizeof(MEMORY_BASIC_INFORMATION)) != 0; address = static_cast<char*>(information.BaseAddress) + information.RegionSize)
+        /* Accept both MEM_COMMIT and MEM_RESERVE, which is consistent with
+           what VmSize reports on Linux */
         if(information.State != MEM_FREE)
             size += information.RegionSize;
     return MemoryUsage{size};
