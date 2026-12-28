@@ -1408,6 +1408,7 @@ Containers::Optional<Containers::Array<char, MapDeleter>> map(const Containers::
         Utility::Implementation::printWindowsErrorString(err, GetLastError());
         return {};
     }
+    Containers::ScopeGuard closeHFile{hFile, CloseHandle};
 
     /* Get file size */
     const std::size_t size = GetFileSize(hFile, nullptr);
@@ -1418,6 +1419,7 @@ Containers::Optional<Containers::Array<char, MapDeleter>> map(const Containers::
        called even in case of a null data. */
     HANDLE hMap;
     char* data;
+    Containers::ScopeGuard closeHMap{NoCreate};
     if(!size) {
         hMap = {};
         data = nullptr;
@@ -1427,21 +1429,22 @@ Containers::Optional<Containers::Array<char, MapDeleter>> map(const Containers::
             Error err;
             err << "Utility::Path::map(): can't create file mapping for" << filename << Debug::nospace << ":";
             Utility::Implementation::printWindowsErrorString(err, GetLastError());
-            CloseHandle(hFile);
             return {};
         }
+        closeHMap = Containers::ScopeGuard{hMap, CloseHandle};
 
         /* Map the file */
         if(!(data = reinterpret_cast<char*>(MapViewOfFile(hMap, FILE_MAP_ALL_ACCESS, 0, 0, 0)))) {
             Error err;
             err << "Utility::Path::map(): can't map" << filename << Debug::nospace << ":";
             Utility::Implementation::printWindowsErrorString(err, GetLastError());
-            CloseHandle(hMap);
-            CloseHandle(hFile);
             return {};
         }
     }
 
+    /* All good, release the guards for MapDeleter to handle that instead */
+    closeHFile.release();
+    closeHMap.release();
     return Containers::Array<char, MapDeleter>{data, size, MapDeleter{hFile, hMap}};
     #endif
 }
@@ -1497,6 +1500,7 @@ Containers::Optional<Containers::Array<const char, MapDeleter>> mapRead(const Co
         Utility::Implementation::printWindowsErrorString(err, GetLastError());
         return {};
     }
+    Containers::ScopeGuard closeHFile{hFile, CloseHandle};
 
     /* Get file size */
     const std::size_t size = GetFileSize(hFile, nullptr);
@@ -1507,6 +1511,7 @@ Containers::Optional<Containers::Array<const char, MapDeleter>> mapRead(const Co
        called even in case of a null data. */
     HANDLE hMap;
     char* data;
+    Containers::ScopeGuard closeHMap{NoCreate};
     if(!size) {
         hMap = {};
         data = nullptr;
@@ -1516,21 +1521,22 @@ Containers::Optional<Containers::Array<const char, MapDeleter>> mapRead(const Co
             Error err;
             err << "Utility::Path::mapRead(): can't create file mapping for" << filename << Debug::nospace << ":";
             Utility::Implementation::printWindowsErrorString(err, GetLastError());
-            CloseHandle(hFile);
             return {};
         }
+        closeHMap = Containers::ScopeGuard{hMap, CloseHandle};
 
         /* Map the file */
         if(!(data = reinterpret_cast<char*>(MapViewOfFile(hMap, FILE_MAP_READ, 0, 0, 0)))) {
             Error err;
             err << "Utility::Path::mapRead(): can't map" << filename << Debug::nospace << ":";
             Utility::Implementation::printWindowsErrorString(err, GetLastError());
-            CloseHandle(hMap);
-            CloseHandle(hFile);
             return {};
         }
     }
 
+    /* All good, release the guards for MapDeleter to handle that instead */
+    closeHFile.release();
+    closeHMap.release();
     return Containers::Array<const char, MapDeleter>{data, size, MapDeleter{hFile, hMap}};
     #endif
 }
@@ -1594,6 +1600,7 @@ Containers::Optional<Containers::Array<char, MapDeleter>> mapWrite(const Contain
         Utility::Implementation::printWindowsErrorString(err, GetLastError());
         return {};
     }
+    Containers::ScopeGuard closeHFile{hFile, CloseHandle};
 
     /* Can't call CreateFileMapping() with a zero size, so if the file is empty
        just set the pointer to null -- but for consistency keep the handle open
@@ -1601,6 +1608,7 @@ Containers::Optional<Containers::Array<char, MapDeleter>> mapWrite(const Contain
        called even in case of a null data. */
     HANDLE hMap;
     char* data;
+    Containers::ScopeGuard closeHMap{NoCreate};
     if(!size) {
         hMap = {};
         data = nullptr;
@@ -1610,21 +1618,22 @@ Containers::Optional<Containers::Array<char, MapDeleter>> mapWrite(const Contain
             Error err;
             err << "Utility::Path::mapWrite(): can't create file mapping for" << filename << Debug::nospace << ":";
             Utility::Implementation::printWindowsErrorString(err, GetLastError());
-            CloseHandle(hFile);
             return {};
         }
+        closeHMap = Containers::ScopeGuard{hMap, CloseHandle};
 
         /* Map the file */
         if(!(data = reinterpret_cast<char*>(MapViewOfFile(hMap, FILE_MAP_ALL_ACCESS, 0, 0, 0)))) {
             Error err;
             err << "Utility::Path::mapWrite(): can't map" << filename << Debug::nospace << ":";
             Utility::Implementation::printWindowsErrorString(err, GetLastError());
-            CloseHandle(hMap);
-            CloseHandle(hFile);
             return {};
         }
     }
 
+    /* All good, release the guards for MapDeleter to handle that instead */
+    closeHFile.release();
+    closeHMap.release();
     return Containers::Array<char, MapDeleter>{data, size, MapDeleter{hFile, hMap}};
     #endif
 }
