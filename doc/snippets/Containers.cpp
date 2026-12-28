@@ -53,9 +53,10 @@
 #include "Corrade/Utility/Debug.h"
 #include "Corrade/Utility/Path.h"
 
-#ifdef CORRADE_TARGET_LINUX
-#include <fcntl.h>
-#include <unistd.h>
+#ifdef CORRADE_TARGET_UNIX
+#include <fcntl.h> /* open() */
+#include <unistd.h> /* close() */
+#include <sys/mman.h> /* mmap(), munmap() */
 #endif
 
 using namespace Corrade;
@@ -983,14 +984,30 @@ for(int& i: {Containers::reference(a),
 /* [reference-iterating] */
 }
 
-#ifdef CORRADE_TARGET_LINUX
+#ifdef CORRADE_TARGET_UNIX
 /* [ScopeGuard-usage] */
 {
-    int fd = open("file.dat", O_RDONLY);
-    Containers::ScopeGuard e{fd, close};
-} // fclose(f) gets called at the end of the scope
-/* [ScopeGuard-usage] */
+    std::size_t size = DOXYGEN_ELLIPSIS(0);
+    void* memory = mmap(DOXYGEN_ELLIPSIS(nullptr), size, DOXYGEN_ELLIPSIS(0, 0, 0, 0));
+    Containers::ScopeGuard e{[size, memory]{
+        munmap(memory, size);
+    }};
 
+    DOXYGEN_ELLIPSIS()
+} // munmap(memory, size) gets called at the end of the scope
+/* [ScopeGuard-usage] */
+#endif
+
+/* [ScopeGuard-usage-handle] */
+{
+    std::FILE* f = std::fopen("file.dat", "f");
+    Containers::ScopeGuard e{f, std::fclose};
+
+    DOXYGEN_ELLIPSIS()
+} // std::fclose(f) gets called at the end of the scope
+/* [ScopeGuard-usage-handle] */
+
+#ifdef CORRADE_TARGET_UNIX
 {
 /* If default-constructed, GCC in release build warns that open() gets a null
    argument */
@@ -1009,41 +1026,6 @@ if(filename == "-") {
 /* [ScopeGuard-deferred] */
 }
 #endif
-
-{
-/* [ScopeGuard-lambda] */
-FILE* f{};
-
-{
-    f = fopen("file.dat", "r");
-    Containers::ScopeGuard e{&f, [](FILE** f) {
-        fclose(*f);
-        *f = nullptr;
-    }};
-}
-
-// f is nullptr again
-/* [ScopeGuard-lambda] */
-}
-
-/* [ScopeGuard-usage-no-handle] */
-{
-    Containers::ScopeGuard e{[]() {
-        Utility::Debug{} << "We're done here!";
-    }};
-}
-/* [ScopeGuard-usage-no-handle] */
-
-/* [ScopeGuard-returning-lambda] */
-{
-    auto closer = [](FILE* f) {
-        return fclose(f) != 0;
-    };
-
-    FILE* f = fopen("file.dat", "r");
-    Containers::ScopeGuard e{f, static_cast<bool(*)(FILE*)>(closer)};
-}
-/* [ScopeGuard-returning-lambda] */
 
 {
 /* [StaticArray-usage] */

@@ -31,46 +31,30 @@
  */
 
 #include "Corrade/Tags.h"
-#include "Corrade/Utility/Move.h"
+#include "Corrade/Containers/Function.h"
 
 namespace Corrade { namespace Containers {
 
 /**
 @brief Scope guard
 
-Use it to call close/destroy/exit functions on pointer-like or integer-like
-object handles at the end of scope. Useful when you have many early returns and
-want to ensure the exit function gets called every time. Example:
+Use it to call arbitrary close/destroy/exit functions at the end of scope.
+Useful when you have many early returns and want to ensure the exit function
+gets called every time. Example:
 
 @snippet Containers.cpp ScopeGuard-usage
 
-You can also specify a non-capturing lambda for more involved operations. Note
-that the handle is copied by value, so references won't work.
+For convenience with simple C APIs that operate with a pointer-like or integer
+handle such as @ref std::fclose() or the POSIX
+@m_class{m-doc-external} [close()](https://man.archlinux.org/man/close.3p),
+there is a overload taking a handle and a function directly so you don't need
+to wrap it in a lambda:
 
-@snippet Containers.cpp ScopeGuard-lambda
-
-For calling global functions with no extra state, the constructor can also take
-just a parameter-less function or lambda:
-
-@snippet Containers.cpp ScopeGuard-usage-no-handle
-
-<b></b>
-
-@m_class{m-block m-warning}
-
-@par Using lambdas in MSVC 2015
-    Note that due to a @ref CORRADE_MSVC2015_COMPATIBILITY "MSVC 2015"
-    limitation ([source](https://developercommunity.visualstudio.com/content/problem/155715/visual-c-compiler-is-unable-to-convert-lambda-clos.html))
-    it's not possible to use lambdas with non-@cpp void @ce return type. Either
-    remove the @cpp return @ce statement or explicitly convert the lambda to a
-    function pointer before passing it to the constructor to work aroung the
-    limitation:
-@par
-    @snippet Containers.cpp ScopeGuard-returning-lambda
+@snippet Containers.cpp ScopeGuard-usage-handle
 
 @section Containers-ScopeGuard-deferred Deferred guard creation
 
-Using the @relativeref{Corrade,NoCreate} tag, it's possible to create an empty
+Using the @relativeref{Corrade,NoCreate} tag it's possible to create an empty
 instance that's populated later by moving another object over it, for example
 to have a conditional guard:
 
@@ -89,15 +73,21 @@ to have a conditional guard:
 class ScopeGuard {
     public:
         /** @brief Constructor */
-        template<class T, class Deleter> explicit ScopeGuard(T handle, Deleter deleter);
-
-        /** @overload */
-        template<class Deleter> explicit ScopeGuard(Deleter deleter);
+        explicit ScopeGuard(Containers::Function<void()>&& deleter) noexcept: _deleter{Utility::move(deleter)} {}
 
         #ifdef CORRADE_MSVC2015_COMPATIBILITY
-        template<class T, class U> explicit ScopeGuard(T handle, U(*deleter)(T));
-        template<class U> explicit ScopeGuard(U(*deleter)());
+        /* Without this, free functions cannot be passed. Having just
+           ScopeGuard(void(*deleter)()) would be ambiguous for non-capturing
+           lambdas. So have to enable the overload only for function pointers
+           but not lambdas. See ScopeGuardTest::function() and lambda() for a
+           repro case.  */
+        template<class Deleter, typename std::enable_if<std::is_convertible<Deleter, void(*)()>::value && !std::is_empty<Deleter>::value, int>::type = 0> explicit ScopeGuard(Deleter deleter) noexcept: _deleter{static_cast<void(*)()>(deleter)} {}
         #endif
+
+        /** @brief Construct with an explicit handle and deleter function */
+        template<class T, class Deleter> explicit ScopeGuard(T handle, Deleter deleter): _deleter{[handle, deleter]{
+            deleter(handle);
+        }} {}
 
         /**
          * @brief Construct without creating a guard
@@ -107,7 +97,7 @@ class ScopeGuard {
          * another object over it to make it useful.
          * @see @ref Containers-ScopeGuard-deferred
          */
-        explicit ScopeGuard(Corrade::NoCreateT) noexcept: _deleterWrapper{}, _deleter{}, _handle{} {}
+        explicit ScopeGuard(Corrade::NoCreateT) noexcept: _deleter{} {}
 
         /** @brief Copying is not allowed */
         ScopeGuard(const ScopeGuard&) = delete;
@@ -116,7 +106,12 @@ class ScopeGuard {
          * @brief Move constructor
          * @m_since_latest
          */
-        ScopeGuard(ScopeGuard&& other) noexcept;
+        ScopeGuard(ScopeGuard&& other) noexcept: _deleter{Utility::move(other._deleter)} {
+            /* The Function move constructor doesn't guarantee that the other
+               instance becomes empty if it's trivially copyable so we have to
+               ensure that here instead */
+            other._deleter = {};
+        }
 
         /** @brief Copying is not allowed */
         ScopeGuard& operator=(const ScopeGuard&) = delete;
@@ -125,15 +120,18 @@ class ScopeGuard {
          * @brief Move assignment
          * @m_since_latest
          */
-        ScopeGuard& operator=(ScopeGuard&&) noexcept;
+        ScopeGuard& operator=(ScopeGuard&& other) noexcept {
+            Utility::swap(_deleter, other._deleter);
+            return *this;
+        }
 
         /**
-         * @brief Release the handle ownership
+         * @brief Release the deleter ownership
          *
          * Causes the deleter passed in constructor to not get called on
          * destruction. The instance is then equivalent to a moved-out state.
          */
-        void release() { _deleterWrapper = nullptr; }
+        void release() { _deleter = nullptr; }
 
         /**
          * @brief Destructor
@@ -142,96 +140,13 @@ class ScopeGuard {
          * @ref release() has been called.
          */
         ~ScopeGuard() {
-            if(_deleterWrapper)
-                _deleterWrapper(&_deleter, &_handle);
+            if(_deleter)
+                _deleter();
         }
 
     private:
-        void(*_deleterWrapper)(void(**)(), void**);
-        void(*_deleter)();
-        void* _handle;
+        Containers::Function<void()> _deleter;
 };
-
-template<class T, class Deleter> ScopeGuard::ScopeGuard(T handle, Deleter deleter): _deleter{
-    #ifndef CORRADE_MSVC2015_COMPATIBILITY
-    reinterpret_cast<void(*)()>(+deleter) /* https://stackoverflow.com/a/18889029 */
-    #else
-    reinterpret_cast<void(*)()>(static_cast<void(*)(T)>(deleter)) /* Details why below */
-    #endif
-}, _handle{
-    /* On MSVC, if handle is of a smaller type than a pointer (such as int on
-       64bit builds, this prints an ANNOYING "reinterpret_cast: conversion from
-       T to void * of greater size" warning (C4312). I don't see how this can
-       be fixed without introducing a lot of extra casting code that deals with
-       both integers and pointers, so just suppress the warning here. */
-    #ifdef CORRADE_TARGET_MSVC
-    #pragma warning(push)
-    #pragma warning(disable: 4312)
-    #endif
-    reinterpret_cast<void*>(handle)
-    #ifdef CORRADE_TARGET_MSVC
-    #pragma warning(pop)
-    #endif
-} {
-    static_assert(sizeof(T) <= sizeof(void*), "handle too big to store");
-    _deleterWrapper = [](void(**deleter)(), void** handle) {
-        (*reinterpret_cast<Deleter*>(deleter))(*reinterpret_cast<T*>(handle));
-    };
-}
-
-template<class Deleter> ScopeGuard::ScopeGuard(Deleter deleter): _deleter{
-    #ifndef CORRADE_MSVC2015_COMPATIBILITY
-    reinterpret_cast<void(*)()>(+deleter) /* https://stackoverflow.com/a/18889029 */
-    #else
-    reinterpret_cast<void(*)()>(static_cast<void(*)()>(deleter)) /* Details why below */
-    #endif
-}, _handle{nullptr} {
-    _deleterWrapper = [](void(**deleter)(), void**) {
-        (*reinterpret_cast<Deleter*>(deleter))();
-    };
-}
-
-inline ScopeGuard::ScopeGuard(ScopeGuard&& other) noexcept: _deleterWrapper{other._deleterWrapper}, _deleter{other._deleter}, _handle{other._handle} {
-    other._deleterWrapper = nullptr;
-}
-
-inline ScopeGuard& ScopeGuard::operator=(ScopeGuard&& other) noexcept {
-    using Utility::swap;
-    swap(other._deleterWrapper, _deleterWrapper);
-    swap(other._deleter, _deleter);
-    swap(other._handle, _handle);
-    return *this;
-}
-
-#ifdef CORRADE_MSVC2015_COMPATIBILITY
-/* MSVC 2015 has ambiguous operator+ on lambdas, thus I need to work around
-   that by converting the lambda to a function pointer explicitly above. There
-   is no chance of knowing the return type, so assuming the lambda is void.
-   That's a limitation compared to all other systems, but since I want the
-   normal function pointers to work well regardless of the return type, I need
-   this overload as well. Source:
-   https://developercommunity.visualstudio.com/content/problem/155715/visual-c-compiler-is-unable-to-convert-lambda-clos.html */
-template<class T, class U> ScopeGuard::ScopeGuard(T handle, U(*deleter)(T)): _deleter{reinterpret_cast<void(*)()>(deleter)}, _handle{reinterpret_cast<void*>(handle)} {
-    static_assert(sizeof(T) <= sizeof(void*), "handle too big to store");
-    _deleterWrapper = [](void(**deleter)(), void** handle) {
-        /* One more case of the C4312 warning explained above */
-        #ifdef CORRADE_TARGET_MSVC
-        #pragma warning(push)
-        #pragma warning(disable: 4312)
-        #endif
-        (*reinterpret_cast<U(**)(T)>(deleter))(*reinterpret_cast<T*>(handle));
-        #ifdef CORRADE_TARGET_MSVC
-        #pragma warning(pop)
-        #endif
-    };
-}
-
-template<class U> ScopeGuard::ScopeGuard(U(*deleter)()): _deleter{reinterpret_cast<void(*)()>(deleter)}, _handle{nullptr} {
-    _deleterWrapper = [](void(**deleter)(), void**) {
-        (*reinterpret_cast<U(**)()>(deleter))();
-    };
-}
-#endif
 
 }}
 

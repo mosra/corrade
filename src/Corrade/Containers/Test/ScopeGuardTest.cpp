@@ -35,11 +35,14 @@ struct ScopeGuardTest: TestSuite::Tester {
     void constructNoCreate();
     void constructMove();
 
-    void pointer();
-    void value();
+    void function();
     void lambda();
-    void returningLambda();
-    void noHandle();
+    void capturingLambda();
+    void handlePointer();
+    void handleValue();
+    void handleLambda();
+    void handleReturningLambda();
+
     void release();
 };
 
@@ -47,11 +50,14 @@ ScopeGuardTest::ScopeGuardTest() {
     addTests({&ScopeGuardTest::constructNoCreate,
               &ScopeGuardTest::constructMove,
 
-              &ScopeGuardTest::pointer,
-              &ScopeGuardTest::value,
+              &ScopeGuardTest::function,
               &ScopeGuardTest::lambda,
-              &ScopeGuardTest::returningLambda,
-              &ScopeGuardTest::noHandle,
+              &ScopeGuardTest::capturingLambda,
+              &ScopeGuardTest::handlePointer,
+              &ScopeGuardTest::handleValue,
+              &ScopeGuardTest::handleLambda,
+              &ScopeGuardTest::handleReturningLambda,
+
               &ScopeGuardTest::release});
 }
 
@@ -90,11 +96,50 @@ void ScopeGuardTest::constructMove() {
     CORRADE_COMPARE(v, 1);
 }
 
+int globalThingy;
+
+void foobar() {
+    globalThingy = 1337;
+}
+
+void ScopeGuardTest::function() {
+    /* On MSVC 2015 this needs a special constructor taking a void(*)() */
+
+    globalThingy = 42;
+    {
+        ScopeGuard e{foobar};
+    }
+    CORRADE_COMPARE(globalThingy, 1337);
+}
+
+void ScopeGuardTest::lambda() {
+    /* On MSVC 2015 the special constructor taking a void(*)() needs to be
+       restricted to not take lambdas in order to not be ambiguous */
+
+    globalThingy = 42;
+    {
+        ScopeGuard e{[]{
+            globalThingy = 1337;
+        }};
+    }
+    CORRADE_COMPARE(globalThingy, 1337);
+}
+
+void ScopeGuardTest::capturingLambda() {
+    int capturedThingy = 42;
+    {
+        ScopeGuard e{[&capturedThingy] {
+            capturedThingy = 1337;
+        }};
+    }
+    CORRADE_COMPARE(capturedThingy, 1337);
+}
+
 int fd;
 void close(float* value) { *value = 3.14f; }
 int closeInt(int) { fd = 42; return 5; }
 
-void ScopeGuardTest::pointer() {
+void ScopeGuardTest::handlePointer() {
     float v = 0.0f;
     {
         ScopeGuard e{&v, close};
@@ -102,7 +147,7 @@ void ScopeGuardTest::pointer() {
     CORRADE_COMPARE(v, 3.14f);
 }
 
-void ScopeGuardTest::value() {
+void ScopeGuardTest::handleValue() {
     {
         fd = 1337;
         ScopeGuard e{fd, closeInt};
@@ -110,7 +155,7 @@ void ScopeGuardTest::value() {
     CORRADE_COMPARE(fd, 42);
 }
 
-void ScopeGuardTest::lambda() {
+void ScopeGuardTest::handleLambda() {
     {
         fd = 0;
         ScopeGuard{&fd, [](int* handle) {
@@ -120,10 +165,10 @@ void ScopeGuardTest::lambda() {
     CORRADE_COMPARE(fd, 7);
 }
 
-void ScopeGuardTest::returningLambda() {
-    #ifdef CORRADE_MSVC2015_COMPATIBILITY
-    CORRADE_SKIP("Lambdas with non-void return type are not supported on MSVC2015 due to a compiler limitation.");
-    #else
+void ScopeGuardTest::handleReturningLambda() {
+    /* This used to not work on MSVC 2015, now it does. Keeping the test for
+       catching regressions. */
+
     {
         fd = 0;
         ScopeGuard{&fd, [](int* handle) {
@@ -132,19 +177,6 @@ void ScopeGuardTest::returningLambda() {
         }};
     }
     CORRADE_COMPARE(fd, 7);
-    #endif
-}
-
-int globalThingy;
-
-void ScopeGuardTest::noHandle() {
-    globalThingy = 42;
-    {
-        ScopeGuard e{[]() {
-            globalThingy = 1337;
-        }};
-    }
-    CORRADE_COMPARE(globalThingy, 1337);
 }
 
 void ScopeGuardTest::release() {
