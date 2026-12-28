@@ -82,7 +82,7 @@ void ScopeGuardTest::constructMove() {
         ScopeGuard c{Corrade::NoCreate};
         CORRADE_COMPARE(v, 0);
 
-        c = Utility::move(a);
+        c = Utility::move(b);
         CORRADE_COMPARE(v, 0);
     }
 
