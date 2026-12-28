@@ -53,6 +53,12 @@
 /* Needed for chdir() in currentInvalid() */
 #include <unistd.h>
 #endif
+#ifdef CORRADE_TARGET_WINDOWS
+#include <windows.h> /* GetCurrentProcess(), GetProcessHandleCount() */
+/* Used in constructor to make the file handle leak checker behave predictably,
+   see there for details */
+#include "Corrade/Utility/Implementation/ErrorString.h"
+#endif
 
 #include "configure.h"
 
@@ -60,6 +66,7 @@ namespace Corrade { namespace Utility { namespace Test { namespace {
 
 struct PathTest: TestSuite::Tester {
     explicit PathTest();
+    ~PathTest();
 
     void fromNativeSeparators();
     void fromNativeSeparatorsRvalue();
@@ -80,6 +87,9 @@ struct PathTest: TestSuite::Tester {
     void joinMultipleJustOne();
     void joinMultipleNone();
     void joinBenchmark();
+
+    void leakDetectionSetup();
+    void leakDetectionTeardown();
 
     void exists();
     void existsNoPermission();
@@ -257,6 +267,13 @@ struct PathTest: TestSuite::Tester {
         _testDirSymlink,
         _testDirUtf8,
         _writeTestDir;
+
+    /* The _openFileCount is checked in a teardown routine for every test to
+       easier localize any file handle leaks, the _totalOpenFileCount in the
+       destructor to catch test cases that would accidentally not use these
+       setup/teardown routines. */
+    Containers::Optional<unsigned int> _openFileCount;
+    unsigned int _totalOpenFileCount;
 };
 
 using namespace Containers::Literals;
@@ -463,6 +480,33 @@ const struct {
 };
 #endif
 
+unsigned int openFileCount() {
+    #ifdef CORRADE_TARGET_WINDOWS
+    DWORD count;
+    GetProcessHandleCount(GetCurrentProcess(), &count);
+    return count;
+
+    /* Linux, macOS. The macOS alternative to /proc/self/fd is /dev/fd, it
+       seems: https://stackoverflow.com/a/42483033 */
+    #elif defined(CORRADE_TARGET_LINUX) || defined(CORRADE_TARGET_APPLE)
+    Containers::Optional<Containers::Array<Containers::String>> list = Path::list(
+        #ifdef CORRADE_TARGET_LINUX
+        "/proc/self/fd"
+        #elif defined(CORRADE_TARGET_APPLE)
+        "/dev/fd"
+        #else
+        #error mosra messed up
+        #endif
+        , Path::ListFlag::SkipDotAndDotDot);
+    CORRADE_INTERNAL_ASSERT(list);
+    return list->size();
+
+    /* For Emscripten, FreeBSD, etc. I don't know */
+    #else
+    return 0;
+    #endif
+}
+
 PathTest::PathTest() {
     addTests({&PathTest::fromNativeSeparators,
               &PathTest::fromNativeSeparatorsRvalue,
@@ -617,22 +661,28 @@ PathTest::PathTest() {
               &PathTest::appendDirectory,
               &PathTest::appendNoPermission,
               &PathTest::appendNonNullTerminated,
-              &PathTest::appendUtf8});
+              &PathTest::appendUtf8
+    }, &PathTest::leakDetectionSetup,
+       &PathTest::leakDetectionTeardown);
 
     addTests({&PathTest::copy},
         &PathTest::prepareFileToCopy,
-        &PathTest::prepareFileToCopy);
+        &PathTest::leakDetectionTeardown);
 
     addTests({&PathTest::copyEmpty,
               &PathTest::copyDirectory,
               &PathTest::copyReadNonexistent,
-              &PathTest::copyWriteNoPermission});
+              &PathTest::copyWriteNoPermission
+    }, &PathTest::leakDetectionSetup,
+       &PathTest::leakDetectionTeardown);
 
     addTests({&PathTest::copyNonNullTerminated},
         &PathTest::prepareFileToCopy,
-        &PathTest::prepareFileToCopy);
+        &PathTest::leakDetectionTeardown);
 
-    addTests({&PathTest::copyUtf8});
+    addTests({&PathTest::copyUtf8},
+        &PathTest::leakDetectionSetup,
+        &PathTest::leakDetectionTeardown);
 
     #ifndef CORRADE_TARGET_EMSCRIPTEN
     addBenchmarks({
@@ -644,7 +694,7 @@ PathTest::PathTest() {
         #endif
         }, 5,
         &PathTest::prepareFileToBenchmarkCopy,
-        &PathTest::prepareFileToBenchmarkCopy);
+        &PathTest::leakDetectionTeardown);
     #endif
 
     addTests({&PathTest::map,
@@ -666,11 +716,15 @@ PathTest::PathTest() {
               &PathTest::mapWriteDirectory,
               &PathTest::mapWriteNoPermission,
               &PathTest::mapWriteNonNullTerminated,
-              &PathTest::mapWriteUtf8});
+              &PathTest::mapWriteUtf8
+    }, &PathTest::leakDetectionSetup,
+       &PathTest::leakDetectionTeardown);
 
     #if defined(CORRADE_TARGET_UNIX) || (defined(CORRADE_TARGET_WINDOWS) && !defined(CORRADE_TARGET_WINDOWS_RT))
     addInstancedTests({&PathTest::readWriteWhileMapped},
-        Containers::arraySize(ReadWriteWhileMappedData));
+        Containers::arraySize(ReadWriteWhileMappedData),
+        &PathTest::leakDetectionSetup,
+        &PathTest::leakDetectionTeardown);
     #endif
 
     #ifdef CORRADE_TARGET_APPLE
@@ -698,6 +752,33 @@ PathTest::PathTest() {
         Path::remove(Path::join(_writeTestDir, "copySource.dat"));
     if(Path::exists(Path::join(_writeTestDir, "copyBenchmarkSource.dat")))
         Path::remove(Path::join(_writeTestDir, "copyBenchmarkSource.dat"));
+
+    #ifdef CORRADE_TARGET_WINDOWS
+    /* On Windows, calling FormatMessageW() or SHGetKnownFolderPath() causes
+       additional files to be opened internally by Windows and not closed
+       after, causing the file handle leak checks to fail. Since repeatedly
+       calling those APIs doesn't further increase the handle count, I assume
+       it's some kind of a "call once" initializer that opens the registry or
+       text file with error messages or maybe loads an additional DLL or
+       whatever, so just call those APIs once at start to have the file counter
+       behave predictably after. */
+    {
+        Debug output{nullptr};
+        Implementation::printWindowsErrorString(output, 0);
+        Path::homeDirectory();
+    }
+    #endif
+    _totalOpenFileCount = openFileCount();
+}
+
+PathTest::~PathTest() {
+    /* Expect that there are no unmatched pairs of leakDetectionSetup() and
+       leakDetectionTeardown() */
+    CORRADE_INTERNAL_ASSERT(!_openFileCount);
+
+    unsigned int count = openFileCount();
+    if(_totalOpenFileCount != count)
+        Fatal{} << "Leaked handles at the end of the test:" << _totalOpenFileCount << "before," << count << "after";
 }
 
 namespace {
@@ -1035,6 +1116,24 @@ void PathTest::joinBenchmark() {
 
     CORRADE_BENCHMARK(1000)
         path = Path::join(path, data.filename);
+}
+
+void PathTest::leakDetectionSetup() {
+    /* Expect that each leakDetectionSetup() had a corresponding
+       leakDetectionTeardown() call that resets the file count back to
+       nothing */
+    CORRADE_INTERNAL_ASSERT(_openFileCount == Containers::NullOpt);
+    _openFileCount = openFileCount();
+}
+
+void PathTest::leakDetectionTeardown() {
+    /** @todo use CORRADE_COMPARE() etc once those can be used in teardown
+        routines. Cannot use CORRADE_ASSERT() either as those would be compiled
+        away on no-assert builds, possibly hiding important issues. */
+    unsigned int count = openFileCount();
+    if(_openFileCount != count)
+        Fatal{} << "Leaked handles in" << testCaseName() << Debug::nospace << "():" << _openFileCount << "before," << count << "after";
+    _openFileCount = {};
 }
 
 void PathTest::exists() {
@@ -3427,6 +3526,8 @@ void PathTest::appendUtf8() {
 }
 
 void PathTest::prepareFileToCopy() {
+    leakDetectionSetup();
+
     Path::make(_writeTestDir);
 
     if(Path::exists(Path::join(_writeTestDir, "copySource.dat")))
@@ -3633,6 +3734,8 @@ void PathTest::copyUtf8() {
 
 #ifndef CORRADE_TARGET_EMSCRIPTEN
 void PathTest::prepareFileToBenchmarkCopy() {
+    leakDetectionSetup();
+
     Path::make(_writeTestDir);
 
     if(Path::exists(Path::join(_writeTestDir, "copyBenchmarkSource.dat")))
