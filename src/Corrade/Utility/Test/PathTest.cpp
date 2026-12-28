@@ -1087,7 +1087,12 @@ void PathTest::existsNoPermission() {
 }
 
 void PathTest::existsNonNullTerminated() {
-    CORRADE_VERIFY(Path::exists(Path::join(_testDir, "fileX").exceptSuffix(1)));
+    /* The wrongly-named file should not exist, otherwise this test might pass
+       when it shouldn't */
+    Containers::String fileX = Path::join(_testDir, "fileX");
+    CORRADE_VERIFY(!Path::exists(fileX));
+
+    CORRADE_VERIFY(Path::exists(fileX.exceptSuffix(1)));
 }
 
 void PathTest::existsUtf8() {
@@ -1178,14 +1183,22 @@ void PathTest::isDirectoryNoPermission() {
 }
 
 void PathTest::isDirectoryNonNullTerminated() {
+    Containers::String dirX = Path::join(_testDir, "dirX");
+    Containers::String fileX = Path::join(_testDir, "fileX");
+
+    /* The wrongly-named file or directory should not exist, otherwise this
+       test might pass when it shouldn't */
+    CORRADE_VERIFY(!Path::exists(dirX));
+    CORRADE_VERIFY(!Path::exists(fileX));
+
     {
         #if defined(CORRADE_TARGET_IOS) && defined(CORRADE_TESTSUITE_TARGET_XCTEST)
         CORRADE_EXPECT_FAIL_IF(!std::getenv("SIMULATOR_UDID"),
             "iOS (in a simulator) has no idea about file types.");
         #endif
-        CORRADE_VERIFY(Path::isDirectory(Path::join(_testDir, "dirX").exceptSuffix(1)));
+        CORRADE_VERIFY(Path::isDirectory(dirX.exceptSuffix(1)));
     }
-    CORRADE_VERIFY(!Path::isDirectory(Path::join(_testDir, "fileX").exceptSuffix(1)));
+    CORRADE_VERIFY(!Path::isDirectory(fileX.exceptSuffix(1)));
 }
 
 void PathTest::isDirectoryUtf8() {
@@ -1377,17 +1390,27 @@ void PathTest::makeNoPermission() {
 }
 
 void PathTest::makeNonNullTerminated() {
+    /* Remove the directory if it exists so the test doesn't pass when it
+       doesn't create the right name */
     Containers::String leaf = Path::join(_writeTestDir, "leaf");
     if(Path::exists(leaf))
         CORRADE_VERIFY(Path::remove(leaf));
-    CORRADE_VERIFY(Path::make(Path::join(_writeTestDir, "leafX").exceptSuffix(1)));
+
+    /* The wrongly-named directory should not exist, otherwise this test might
+       pass when it shouldn't */
+    Containers::String leafX = Path::join(_writeTestDir, "leafX");
+    CORRADE_VERIFY(!Path::exists(leafX));
+
+    CORRADE_VERIFY(Path::make(leafX.exceptSuffix(1)));
     CORRADE_VERIFY(Path::exists(leaf));
 }
 
 void PathTest::makeUtf8() {
+    /* Remove the dir if it exists so we can detect if the make does nothing */
     Containers::String leaf = Path::join(_writeTestDir, "šňůra");
     if(Path::exists(leaf))
         CORRADE_VERIFY(Path::remove(leaf));
+
     CORRADE_VERIFY(Path::make(leaf));
     CORRADE_VERIFY(Path::exists(leaf));
 
@@ -1466,19 +1489,29 @@ void PathTest::removeDirectoryNonEmpty() {
 }
 
 void PathTest::removeFileNonNullTerminated() {
+    /* The wrongly-named file should not exist, otherwise this test might pass
+       when it shouldn't */
+    Containers::String fileX = Path::join(_writeTestDir, "file.txtX");
+    CORRADE_VERIFY(!Path::exists(fileX));
+
     Containers::String file = Path::join(_writeTestDir, "file.txt");
     CORRADE_VERIFY(Path::make(_writeTestDir));
     CORRADE_VERIFY(Path::write(file, "a"_s));
     CORRADE_VERIFY(Path::exists(file));
-    CORRADE_VERIFY(Path::remove(Path::join(_writeTestDir, "file.txtX").exceptSuffix(1)));
+    CORRADE_VERIFY(Path::remove(fileX.exceptSuffix(1)));
     CORRADE_VERIFY(!Path::exists(file));
 }
 
 void PathTest::removeDirectoryNonNullTerminated() {
+    /* The wrongly-named directory should not exist, otherwise this test might
+       pass when it shouldn't */
+    Containers::String directoryX = Path::join(_writeTestDir, "directoryX");
+    CORRADE_VERIFY(!Path::exists(directoryX));
+
     Containers::String directory = Path::join(_writeTestDir, "directory");
     CORRADE_VERIFY(Path::make(directory));
     CORRADE_VERIFY(Path::exists(directory));
-    CORRADE_VERIFY(Path::remove(Path::join(_writeTestDir, "directoryX").exceptSuffix(1)));
+    CORRADE_VERIFY(Path::remove(directoryX.exceptSuffix(1)));
     CORRADE_VERIFY(!Path::exists(directory));
 }
 
@@ -1506,7 +1539,8 @@ void PathTest::moveFile() {
     Containers::String oldFile = Path::join(_writeTestDir, "oldFile.txt");
     CORRADE_VERIFY(Path::write(oldFile, "a"_s));
 
-    /* New file, remove if exists */
+    /* New file. Remove if it exists so we can correctly detect if the move
+       does nothing. */
     Containers::String newFile = Path::join(_writeTestDir, "newFile.txt");
     if(Path::exists(newFile))
         CORRADE_VERIFY(Path::remove(newFile));
@@ -1522,7 +1556,8 @@ void PathTest::moveDirectory() {
     if(!Path::exists(oldDirectory))
         CORRADE_VERIFY(Path::make(oldDirectory));
 
-    /* New directory, remove if exists */
+    /* New directory. Remove if it exists so we can correctly detect if the
+       move does nothing. */
     Containers::String newDirectory = Path::join(_writeTestDir, "newDirectory");
     if(Path::exists(newDirectory))
         CORRADE_VERIFY(Path::remove(newDirectory));
@@ -1610,18 +1645,26 @@ void PathTest::moveDestinationExists() {
 void PathTest::moveNonNullTerminated() {
     CORRADE_VERIFY(Path::make(_writeTestDir));
 
+    /* The wrongly-named files should not exist, otherwise this test might pass
+       when it shouldn't */
+    Containers::String oldFileX = Path::join(_writeTestDir, "oldFile.txtX");
+    Containers::String newFileX = Path::join(_writeTestDir, "newFile.txtX");
+    CORRADE_VERIFY(!Path::exists(oldFileX));
+    CORRADE_VERIFY(!Path::exists(newFileX));
+
     /* Old file */
     Containers::String oldFile = Path::join(_writeTestDir, "oldFile.txt");
     CORRADE_VERIFY(Path::write(oldFile, "a"_s));
 
-    /* New file, remove if exists */
+    /* New file. Remove if it exists so we can correctly detect if the move
+       does nothing. */
     Containers::String newFile = Path::join(_writeTestDir, "newFile.txt");
     if(Path::exists(newFile))
         CORRADE_VERIFY(Path::remove(newFile));
 
     CORRADE_VERIFY(Path::move(
-        Path::join(_writeTestDir, "oldFile.txtX").exceptSuffix(1),
-        Path::join(_writeTestDir, "newFile.txtX").exceptSuffix(1)));
+        oldFileX.exceptSuffix(1),
+        newFileX.exceptSuffix(1)));
     CORRADE_VERIFY(!Path::exists(oldFile));
     CORRADE_VERIFY(Path::exists(newFile));
 }
@@ -1633,7 +1676,8 @@ void PathTest::moveUtf8() {
     Containers::String oldFile = Path::join(_writeTestDir, "starý hýždě.txt");
     CORRADE_VERIFY(Path::write(oldFile, "a"_s));
 
-    /* New file, remove if exists */
+    /* New file. Remove if it exists so we can correctly detect if the move
+       does nothing. */
     Containers::String newFile = Path::join(_writeTestDir, "nový hýždě.txt");
     if(Path::exists(newFile))
         CORRADE_VERIFY(Path::remove(newFile));
@@ -2443,7 +2487,12 @@ void PathTest::listNonexistent() {
 }
 
 void PathTest::listNonNullTerminated() {
-    Containers::Optional<Containers::Array<Containers::String>> list = Path::list((_testDir + "X").exceptSuffix(1));
+    /* The wrongly-named dir should not exist, otherwise this test might pass
+       when it shouldn't */
+    Containers::String testDirX = _testDir + "X";
+    CORRADE_VERIFY(!Path::exists(testDirX));
+
+    Containers::Optional<Containers::Array<Containers::String>> list = Path::list(testDirX.exceptSuffix(1));
     CORRADE_VERIFY(list);
 
     {
@@ -2667,8 +2716,13 @@ void PathTest::sizeNonexistent() {
 }
 
 void PathTest::sizeNonNullTerminated() {
+    /* The wrongly-named file should not exist, otherwise this test might pass
+       when it shouldn't */
+    Containers::String fileX = Path::join(_testDir, "fileX");
+    CORRADE_VERIFY(!Path::exists(fileX));
+
     /* Existing file, containing the above data */
-    CORRADE_COMPARE(Path::size(Path::join(_testDir, "fileX").exceptSuffix(1)),
+    CORRADE_COMPARE(Path::size(fileX.exceptSuffix(1)),
         Containers::arraySize(Data));
 }
 
@@ -2741,12 +2795,18 @@ void PathTest::lastModificationNonexistent() {
 void PathTest::lastModificationNonNullTerminated() {
     CORRADE_VERIFY(Path::make(_writeTestDir));
 
+    /* The wrongly-named file should not exist, otherwise this test might pass
+       when it shouldn't */
+    Containers::String fileX = Path::join(_writeTestDir, "fileX");
+    CORRADE_VERIFY(!Path::exists(fileX));
+
+    /* Remove also the correctly-named file so we can write to it anew */
     Containers::String file = Path::join(_writeTestDir, "file");
     if(Path::exists(file))
         CORRADE_VERIFY(Path::remove(file));
 
     CORRADE_VERIFY(Path::write(file, "a"_s));
-    Containers::Optional<std::int64_t> time1 = Path::lastModification(Path::join(_writeTestDir, "file!!!").exceptSuffix(3));
+    Containers::Optional<std::int64_t> time1 = Path::lastModification(fileX.exceptSuffix(1));
     CORRADE_VERIFY(time1);
     /* Unix time 1234567890 was in 2009. The reported timestamp should
        definitely be larger than that. */
@@ -2767,7 +2827,7 @@ void PathTest::lastModificationNonNullTerminated() {
     #endif
     CORRADE_VERIFY(Path::append(file, "b"_s));
 
-    Containers::Optional<std::int64_t> time2 = Path::lastModification(Path::join(_writeTestDir, "file!!!").exceptSuffix(3));
+    Containers::Optional<std::int64_t> time2 = Path::lastModification(fileX.exceptSuffix(1));
     CORRADE_VERIFY(time2);
     CORRADE_COMPARE_AS(*time2, *time1,
         TestSuite::Compare::Greater);
@@ -3017,7 +3077,12 @@ void PathTest::readNonexistent() {
 }
 
 void PathTest::readNonNullTerminated() {
-    Containers::Optional<Containers::Array<char>> data = Path::read(Path::join(_testDir, "fileX").exceptSuffix(1));
+    /* The wrongly-named file should not exist, otherwise this test might pass
+       when it shouldn't */
+    Containers::String fileX = Path::join(_testDir, "fileX");
+    CORRADE_VERIFY(!Path::exists(fileX));
+
+    Containers::Optional<Containers::Array<char>> data = Path::read(fileX.exceptSuffix(1));
     CORRADE_VERIFY(data);
     CORRADE_COMPARE_AS(*data,
         Containers::arrayView(Data),
@@ -3044,10 +3109,13 @@ void PathTest::readUtf8() {
 
 void PathTest::write() {
     CORRADE_VERIFY(Path::make(_writeTestDir));
-    Containers::String file = Path::join(_writeTestDir, "file");
 
+    /* Remove the destination file if already exists so we can correctly detect
+       if the write does nothing */
+    Containers::String file = Path::join(_writeTestDir, "file");
     if(Path::exists(file))
         CORRADE_VERIFY(Path::remove(file));
+
     CORRADE_VERIFY(Path::write(file, Containers::arrayView(Data)));
     CORRADE_COMPARE_AS(file, Path::join(_testDir, "file"),
         TestSuite::Compare::File);
@@ -3153,11 +3221,17 @@ void PathTest::writeNoPermission() {
 void PathTest::writeNonNullTerminated() {
     CORRADE_VERIFY(Path::make(_writeTestDir));
 
-    Containers::String file = Path::join(_writeTestDir, "file");
+    /* The wrongly-named file should not exist, otherwise this test might pass
+       when it shouldn't */
+    Containers::String fileX = Path::join(_writeTestDir, "fileX");
+    CORRADE_VERIFY(!Path::exists(fileX));
 
+    /* Remove also the correctly-named file so we can write to it anew */
+    Containers::String file = Path::join(_writeTestDir, "file");
     if(Path::exists(file))
         CORRADE_VERIFY(Path::remove(file));
-    CORRADE_VERIFY(Path::write(Path::join(_writeTestDir, "fileX").exceptSuffix(1), Containers::arrayView(Data)));
+
+    CORRADE_VERIFY(Path::write(fileX.exceptSuffix(1), Containers::arrayView(Data)));
     CORRADE_COMPARE_AS(file, Path::join(_testDir, "file"),
         TestSuite::Compare::File);
 }
@@ -3189,6 +3263,8 @@ void PathTest::append() {
 
     constexpr const char expected[]{'h', 'e', 'l', 'l', 'o', '\xCA', '\xFE', '\xBA', '\xBE', '\x0D', '\x0A', '\x00', '\xDE', '\xAD', '\xBE', '\xEF'};
 
+    /* Remove the destination file if it exists so we can correctly detect if
+       the append does nothing */
     Containers::String file = Path::join(_writeTestDir, "file");
     if(Path::exists(file))
         CORRADE_VERIFY(Path::remove(file));
@@ -3309,14 +3385,20 @@ void PathTest::appendNoPermission() {
 void PathTest::appendNonNullTerminated() {
     CORRADE_VERIFY(Path::make(_writeTestDir));
 
-    constexpr const char expected[]{'h', 'e', 'l', 'l', 'o', '\xCA', '\xFE', '\xBA', '\xBE', '\x0D', '\x0A', '\x00', '\xDE', '\xAD', '\xBE', '\xEF'};
+    /* The wrongly-named file should not exist, otherwise this test might pass
+       when it shouldn't */
+    Containers::String fileX = Path::join(_writeTestDir, "fileX");
+    CORRADE_VERIFY(!Path::exists(fileX));
 
+    /* Remove also the correctly-named file so we can write to it anew */
     Containers::String file = Path::join(_writeTestDir, "file");
     if(Path::exists(file))
         CORRADE_VERIFY(Path::remove(file));
 
+    constexpr const char expected[]{'h', 'e', 'l', 'l', 'o', '\xCA', '\xFE', '\xBA', '\xBE', '\x0D', '\x0A', '\x00', '\xDE', '\xAD', '\xBE', '\xEF'};
+
     CORRADE_VERIFY(Path::write(file, "hello"_s));
-    CORRADE_VERIFY(Path::append(Path::join(_writeTestDir, "fileX").exceptSuffix(1), Containers::arrayView(Data)));
+    CORRADE_VERIFY(Path::append(fileX.exceptSuffix(1), Containers::arrayView(Data)));
     CORRADE_COMPARE_AS(file,
         Containers::arrayView(expected),
         TestSuite::Compare::FileToString);
@@ -3361,6 +3443,8 @@ void PathTest::copy() {
     Containers::String source = Path::join(_writeTestDir, "copySource.dat");
     CORRADE_VERIFY(Path::exists(source));
 
+    /* Remove the destination file if it exists so we can correctly detect if
+       the copy does nothing */
     Containers::String destination = Path::join(_writeTestDir, "copyDestination.dat");
     if(Path::exists(destination))
         CORRADE_VERIFY(Path::remove(destination));
@@ -3502,14 +3586,25 @@ void PathTest::copyWriteNoPermission() {
 void PathTest::copyNonNullTerminated() {
     CORRADE_VERIFY(Path::make(_writeTestDir));
 
+    /* The wrongly-named files should not exist, otherwise this test might pass
+       when it shouldn't */
+    Containers::String sourceX = Path::join(_writeTestDir, "copySource.datX");
+    Containers::String destinationX = Path::join(_writeTestDir, "copyDestination.datX");
+    CORRADE_VERIFY(!Path::exists(sourceX));
+    CORRADE_VERIFY(!Path::exists(destinationX));
+
     Containers::String source = Path::join(_writeTestDir, "copySource.dat");
     CORRADE_VERIFY(Path::exists(source));
 
+    /* Remove the destination file so we can correctly detect if the copy does
+       nothing */
     Containers::String destination = Path::join(_writeTestDir, "copyDestination.dat");
     if(Path::exists(destination))
         CORRADE_VERIFY(Path::remove(destination));
 
-    CORRADE_VERIFY(Path::copy(Path::join(_writeTestDir, "copySource.datX").exceptSuffix(1), Path::join(_writeTestDir, "copyDestination.datX").exceptSuffix(1)));
+    CORRADE_VERIFY(Path::copy(
+        sourceX.exceptSuffix(1),
+        destinationX.exceptSuffix(1)));
     CORRADE_COMPARE_AS(source, destination, TestSuite::Compare::File);
 }
 
@@ -3699,12 +3794,17 @@ void PathTest::mapNonNullTerminated() {
     #if defined(CORRADE_TARGET_UNIX) || (defined(CORRADE_TARGET_WINDOWS) && !defined(CORRADE_TARGET_WINDOWS_RT))
     CORRADE_VERIFY(Path::make(_writeTestDir));
 
+    /* The wrongly-named file should not exist, otherwise this test might pass
+       when it shouldn't */
+    Containers::String fileX = Path::join(_writeTestDir, "mappedFileX");
+    CORRADE_VERIFY(!Path::exists(fileX));
+
     Containers::String file = Path::join(_writeTestDir, "mappedFile");
     CORRADE_VERIFY(Path::write(file, Containers::arrayView(Data)));
 
     /* Enough to just verify that the file got read, no need to test writing as
        well */
-    Containers::Optional<Containers::Array<char, Path::MapDeleter>> mappedFile = Path::map(Path::join(_writeTestDir, "mappedFileX").exceptSuffix(1));
+    Containers::Optional<Containers::Array<char, Path::MapDeleter>> mappedFile = Path::map(fileX.exceptSuffix(1));
     CORRADE_VERIFY(mappedFile);
     CORRADE_COMPARE_AS(*mappedFile,
         Containers::arrayView(Data),
@@ -3792,7 +3892,12 @@ void PathTest::mapReadNonexistent() {
 
 void PathTest::mapReadNonNullTerminated() {
     #if defined(CORRADE_TARGET_UNIX) || (defined(CORRADE_TARGET_WINDOWS) && !defined(CORRADE_TARGET_WINDOWS_RT))
-    Containers::Optional<Containers::Array<const char, Path::MapDeleter>> mappedFile = Path::mapRead(Path::join(_testDir, "fileX").exceptSuffix(1));
+    /* The wrongly-named file should not exist, otherwise this test might pass
+       when it shouldn't */
+    Containers::String fileX = Path::join(_testDir, "fileX");
+    CORRADE_VERIFY(!Path::exists(fileX));
+
+    Containers::Optional<Containers::Array<const char, Path::MapDeleter>> mappedFile = Path::mapRead(fileX.exceptSuffix(1));
     CORRADE_VERIFY(mappedFile);
     CORRADE_COMPARE_AS(*mappedFile,
         Containers::arrayView(Data),
@@ -3818,13 +3923,18 @@ void PathTest::mapWrite() {
     #if defined(CORRADE_TARGET_UNIX) || (defined(CORRADE_TARGET_WINDOWS) && !defined(CORRADE_TARGET_WINDOWS_RT))
     CORRADE_VERIFY(Path::make(_writeTestDir));
 
+    /* Remove the file if it exists so we can detect if the map does nothing */
+    Containers::String file = Path::join(_writeTestDir, "mappedWriteFile");
+    if(Path::exists(file))
+        CORRADE_VERIFY(Path::remove(file));
+
     {
-        Containers::Optional<Containers::Array<char, Path::MapDeleter>> mappedFile = Path::mapWrite(Path::join(_writeTestDir, "mappedWriteFile"), Containers::arraySize(Data));
+        Containers::Optional<Containers::Array<char, Path::MapDeleter>> mappedFile = Path::mapWrite(file, Containers::arraySize(Data));
         CORRADE_VERIFY(mappedFile);
         CORRADE_COMPARE(mappedFile->size(), Containers::arraySize(Data));
         Utility::copy(Data, *mappedFile);
     }
-    CORRADE_COMPARE_AS(Path::join(_writeTestDir, "mappedWriteFile"),
+    CORRADE_COMPARE_AS(file,
         Containers::arrayView(Data),
         TestSuite::Compare::FileToString);
     #else
@@ -3917,13 +4027,24 @@ void PathTest::mapWriteNonNullTerminated() {
     #if defined(CORRADE_TARGET_UNIX) || (defined(CORRADE_TARGET_WINDOWS) && !defined(CORRADE_TARGET_WINDOWS_RT))
     CORRADE_VERIFY(Path::make(_writeTestDir));
 
+    /* The wrongly-named file should not exist, otherwise this test might pass
+       when it shouldn't */
+    Containers::String fileX = Path::join(_writeTestDir, "mappedWriteFileX");
+    CORRADE_VERIFY(!Path::exists(fileX));
+
+    /* Remove also the correctly-named file if it exists so we can detect if
+       the map does nothing */
+    Containers::String file = Path::join(_writeTestDir, "mappedWriteFile");
+    if(Path::exists(file))
+        CORRADE_VERIFY(Path::remove(file));
+
     {
-        Containers::Optional<Containers::Array<char, Path::MapDeleter>> mappedFile = Path::mapWrite(Path::join(_writeTestDir, "mappedWriteFileX").exceptSuffix(1), Containers::arraySize(Data));
+        Containers::Optional<Containers::Array<char, Path::MapDeleter>> mappedFile = Path::mapWrite(fileX.exceptSuffix(1), Containers::arraySize(Data));
         CORRADE_VERIFY(mappedFile);
         CORRADE_COMPARE(mappedFile->size(), Containers::arraySize(Data));
         Utility::copy(Data, *mappedFile);
     }
-    CORRADE_COMPARE_AS(Path::join(_writeTestDir, "mappedWriteFile"),
+    CORRADE_COMPARE_AS(file,
         Containers::arrayView(Data),
         TestSuite::Compare::FileToString);
     #else
@@ -3935,13 +4056,18 @@ void PathTest::mapWriteUtf8() {
     #if defined(CORRADE_TARGET_UNIX) || (defined(CORRADE_TARGET_WINDOWS) && !defined(CORRADE_TARGET_WINDOWS_RT))
     CORRADE_VERIFY(Path::make(_writeTestDir));
 
+    /* Remove the file if it exists so we can detect if the map does nothing */
+    Containers::String file = Path::join(_writeTestDir, "hýždě chlípníka");
+    if(Path::exists(file))
+        CORRADE_VERIFY(Path::remove(file));
+
     {
-        Containers::Optional<Containers::Array<char, Path::MapDeleter>> mappedFile = Path::mapWrite(Path::join(_writeTestDir, "hýždě chlípníka"), Containers::arraySize(Data));
+        Containers::Optional<Containers::Array<char, Path::MapDeleter>> mappedFile = Path::mapWrite(file, Containers::arraySize(Data));
         CORRADE_VERIFY(mappedFile);
         CORRADE_COMPARE(mappedFile->size(), Containers::arraySize(Data));
         Utility::copy(Data, *mappedFile);
     }
-    CORRADE_COMPARE_AS(Path::join(_writeTestDir, "hýždě chlípníka"),
+    CORRADE_COMPARE_AS(file,
         Containers::arrayView(Data),
         TestSuite::Compare::FileToString);
     #else
