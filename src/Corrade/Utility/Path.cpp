@@ -1373,6 +1373,7 @@ Containers::Optional<Containers::Array<char, MapDeleter>> map(const Containers::
         Utility::Implementation::printErrnoErrorString(err, errno);
         return {};
     }
+    Containers::ScopeGuard closeFd{fd, close};
 
     /* Get file size */
     const off_t currentPos = lseek(fd, 0, SEEK_CUR);
@@ -1390,10 +1391,11 @@ Containers::Optional<Containers::Array<char, MapDeleter>> map(const Containers::
         Error err;
         err << "Utility::Path::map(): can't map" << filename << Debug::nospace << ":";
         Utility::Implementation::printErrnoErrorString(err, errno);
-        close(fd);
         return {};
     }
 
+    /* All good, release the guards for MapDeleter to handle that instead */
+    closeFd.release();
     return Containers::Array<char, MapDeleter>{data, size, MapDeleter{fd}};
     #elif defined(CORRADE_TARGET_WINDOWS) && !defined(CORRADE_TARGET_WINDOWS_RT)
     /* Open the file for writing. Create if it doesn't exist, truncate it if it
@@ -1454,6 +1456,7 @@ Containers::Optional<Containers::Array<const char, MapDeleter>> mapRead(const Co
         Utility::Implementation::printErrnoErrorString(err, errno);
         return {};
     }
+    Containers::ScopeGuard closeFd{fd, close};
 
     /* Explicitly fail if opening directories for reading on Unix to prevent
        silent errors, see isDirectory(int) for details */
@@ -1478,10 +1481,11 @@ Containers::Optional<Containers::Array<const char, MapDeleter>> mapRead(const Co
         Error err;
         err << "Utility::Path::mapRead(): can't map" << filename << Debug::nospace << ":";
         Utility::Implementation::printErrnoErrorString(err, errno);
-        close(fd);
         return {};
     }
 
+    /* All good, release the guards for MapDeleter to handle that instead */
+    closeFd.release();
     return Containers::Array<const char, MapDeleter>{data, size, MapDeleter{fd}};
     #elif defined(CORRADE_TARGET_WINDOWS) && !defined(CORRADE_TARGET_WINDOWS_RT)
     /* Open the file for reading */
@@ -1542,6 +1546,7 @@ Containers::Optional<Containers::Array<char, MapDeleter>> mapWrite(const Contain
         Utility::Implementation::printErrnoErrorString(err, errno);
         return {};
     }
+    Containers::ScopeGuard closeFd{fd, close};
 
     /* Can't seek, write or mmap() with a zero size, so if the file is empty
        just set the pointer to null -- but for consistency keep the fd open and
@@ -1556,7 +1561,6 @@ Containers::Optional<Containers::Array<char, MapDeleter>> mapWrite(const Contain
             Error err;
             err << "Utility::Path::mapWrite(): can't seek to resize" << filename << Debug::nospace << ":";
             Utility::Implementation::printErrnoErrorString(err, errno);
-            close(fd);
             return {};
         }
 
@@ -1565,7 +1569,6 @@ Containers::Optional<Containers::Array<char, MapDeleter>> mapWrite(const Contain
             Error err;
             err << "Utility::Path::mapWrite(): can't write to resize" << filename << Debug::nospace << ":";
             Utility::Implementation::printErrnoErrorString(err, errno);
-            close(fd);
             return {};
         }
 
@@ -1574,11 +1577,12 @@ Containers::Optional<Containers::Array<char, MapDeleter>> mapWrite(const Contain
             Error err;
             err << "Utility::Path::mapWrite(): can't map" << filename << Debug::nospace << ":";
             Utility::Implementation::printErrnoErrorString(err, errno);
-            close(fd);
             return {};
         }
     }
 
+    /* All good, release the guards for MapDeleter to handle that instead */
+    closeFd.release();
     return Containers::Array<char, MapDeleter>{data, size, MapDeleter{fd}};
     #elif defined(CORRADE_TARGET_WINDOWS) && !defined(CORRADE_TARGET_WINDOWS_RT)    /* Open the file for writing. Create if it doesn't exist, truncate it if it
        does. */

@@ -654,7 +654,8 @@ namespace Corrade {
     related to position-independent code on Unix platforms and the
     corresponding test was fixed to ensure the preconditions are met. See also
     [mosra/corrade#135](https://github.com/mosra/corrade/issues/135).
--   @ref Utility::Path::list() was leaking the file handle on Windows. To avoid
+-   @ref Utility::Path::list() was leaking the file handle on Windows, and
+    @ref Utility::Path::mapRead() on Unix in certain error cases. To avoid
     similar regressions in the future, the tests now check for any file handle
     leaks. See [mosra/corrade#99](https://github.com/mosra/corrade/pull/99).
 -   Fixed @ref Utility::Path::move() to overwrite the destination if it exists
