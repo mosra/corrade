@@ -752,14 +752,7 @@ Containers::Optional<Containers::String> homeDirectory() {
     /* Windows (not Store/Phone) */
     #elif defined(CORRADE_TARGET_WINDOWS) && !defined(CORRADE_TARGET_WINDOWS_RT)
     wchar_t* path = nullptr;
-    Containers::ScopeGuard guard{path,
-        #ifdef CORRADE_MSVC2015_COMPATIBILITY
-        /* MSVC 2015 is unable to cast the parameter for CoTaskMemFree */
-        [](wchar_t* path){ CoTaskMemFree(path); }
-        #else
-        CoTaskMemFree
-        #endif
-    };
+    Containers::ScopeGuard guard{path, CoTaskMemFree};
     /* This could fail for example with E_INVALIDARG for system accounts
        without a home folder */
     if(SHGetKnownFolderPath(FOLDERID_Documents, KF_FLAG_DEFAULT, nullptr, &path) != S_OK) {
@@ -810,14 +803,7 @@ Containers::Optional<Containers::String> configurationDirectory(const Containers
     /* Windows (not Store/Phone) */
     #elif defined(CORRADE_TARGET_WINDOWS) && !defined(CORRADE_TARGET_WINDOWS_RT)
     wchar_t* path = nullptr;
-    Containers::ScopeGuard guard{path,
-        #ifdef CORRADE_MSVC2015_COMPATIBILITY
-        /* MSVC 2015 is unable to cast the parameter for CoTaskMemFree */
-        [](wchar_t* path){ CoTaskMemFree(path); }
-        #else
-        CoTaskMemFree
-        #endif
-    };
+    Containers::ScopeGuard guard{path, CoTaskMemFree};
     /* This could fail for example with E_INVALIDARG for system accounts
        without a home folder */
     if(SHGetKnownFolderPath(FOLDERID_RoamingAppData, KF_FLAG_DEFAULT, nullptr, &path) != S_OK) {
@@ -955,14 +941,7 @@ Containers::Optional<Containers::Array<Containers::String>> list(const Container
         Utility::Implementation::printWindowsErrorString(err, GetLastError());
         return {};
     }
-    Containers::ScopeGuard closeHandle{hFile,
-        #ifdef CORRADE_MSVC2015_COMPATIBILITY
-        /* MSVC 2015 is unable to cast the parameter for FindClose */
-        [](HANDLE hFile){ FindClose(hFile); }
-        #else
-        FindClose
-        #endif
-    };
+    Containers::ScopeGuard closeHandle{hFile, FindClose};
 
     Containers::Array<Containers::String> list;
 
