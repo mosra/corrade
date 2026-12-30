@@ -1280,7 +1280,7 @@ void TesterTest::skipOnlyInvalid() {
         Test t{&out};
         t.registerTest("here.cpp", "TesterTest::Test");
         CORRADE_COMPARE(t.exec(this, &out, &out), 2);
-        CORRADE_COMPARE(out.str(), "Utility::parseNumberSequence(): unrecognized character x in 13,0x13\n");
+        CORRADE_COMPARE(out.str(), "Utility::String::parseNumberSequence(): unrecognized character x in 13,0x13\n");
     }
 }
 

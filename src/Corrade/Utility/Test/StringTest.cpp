@@ -3036,7 +3036,7 @@ void StringTest::parseNumberSequenceError() {
     Containers::String out;
     Error redirectError{&out};
     String::parseNumberSequence("3,5y7,x,25", 0, ~std::uint32_t{});
-    CORRADE_COMPARE(out, "Utility::parseNumberSequence(): unrecognized character y in 3,5y7,x,25\n");
+    CORRADE_COMPARE(out, "Utility::String::parseNumberSequence(): unrecognized character y in 3,5y7,x,25\n");
 }
 
 #ifdef CORRADE_BUILD_DEPRECATED

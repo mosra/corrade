@@ -1831,7 +1831,7 @@ Containers::Optional<Containers::Array<std::uint32_t>> parseNumberSequence(const
         /* Something weird, bail */
         } else {
             /** @todo sanitize when Debug::chr / Debug::str is done */
-            Error{} << "Utility::parseNumberSequence(): unrecognized character" << Containers::StringView{&c, 1} << "in" << string;
+            Error{} << "Utility::String::parseNumberSequence(): unrecognized character" << Containers::StringView{&c, 1} << "in" << string;
             return {};
         }
     }
