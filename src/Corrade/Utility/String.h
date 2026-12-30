@@ -246,9 +246,10 @@ CORRADE_UTILITY_EXPORT Utility::Debug& operator<<(Utility::Debug& debug, ParseSt
 @m_since_latest
 
 Stores a @ref ParseState and an optional byte index of where a parsing failure
-happened, returned from @ref parseDecimal() and @ref parseHexadecimal(). The
-instance is implicitly convertible to a @ref ParseState, allowing you to use
-just the enum if details about parsing failure aren't needed for anything:
+happened, returned from @ref parseDecimal(), @ref parseHexadecimal() and
+@ref parseFloat(). The instance is implicitly convertible to a @ref ParseState,
+allowing you to use just the enum if details about parsing failure aren't
+needed for anything:
 
 @snippet Utility.cpp ParseResult-enum-conversion
 
