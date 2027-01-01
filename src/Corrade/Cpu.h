@@ -3318,16 +3318,16 @@ inline Features runtimeFeatures() {
                 out |= TypeTraits<Avx2T>::Index;
             if(cpuid.e.bx & (1 << 8))
                 out |= TypeTraits<Bmi2T>::Index;
-        }
 
-        /* AVX-512 needs additional state saving support
-            https://patchwork.ozlabs.org/project/gcc/patch/20180329124309.GA12667@intel.com/#1884915
-            https://github.com/google/highway/blob/master/hwy/targets.cc#L279 */
-        if((cpuid.e.bx & (1 << 16)) &&
-           /* XSTATE_SSE|XSTATE_YMM|XSTATE_OPMASK|XSTATE_ZMM|XSTATE_HI_ZMM */
-           (xgetbv & 0xe6) == 0xe6)
-        {
-            out |= TypeTraits<Avx512fT>::Index;
+            /* AVX-512 needs additional state saving support
+                https://patchwork.ozlabs.org/project/gcc/patch/20180329124309.GA12667@intel.com/#1884915
+                https://github.com/google/highway/blob/master/hwy/targets.cc#L279 */
+            if((cpuid.e.bx & (1 << 16)) &&
+               /* XSTATE_SSE|XSTATE_YMM|XSTATE_OPMASK|XSTATE_ZMM|XSTATE_HI_ZMM */
+               (xgetbv & 0xe6) == 0xe6)
+            {
+                out |= TypeTraits<Avx512fT>::Index;
+            }
         }
     }
 
