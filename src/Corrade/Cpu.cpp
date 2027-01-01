@@ -58,6 +58,7 @@ static_assert(sizeof(Cpu::AvxF16c) == 1, "");
 static_assert(sizeof(Cpu::AvxFma) == 1, "");
 static_assert(sizeof(Cpu::Avx2) == 1, "");
 static_assert(sizeof(Cpu::Avx512f) == 1, "");
+static_assert(sizeof(Cpu::Avx512Ifma) == 1, "");
 #elif defined(CORRADE_TARGET_ARM)
 static_assert(sizeof(Cpu::Neon) == 1, "");
 static_assert(sizeof(Cpu::NeonFma) == 1, "");
@@ -185,6 +186,7 @@ Utility::Debug& operator<<(Utility::Debug& debug, Features value) {
     _c(Bmi2)
     _c(AvxF16c)
     _c(AvxFma)
+    _c(Avx512Ifma)
     #elif defined(CORRADE_TARGET_ARM)
     _c(Neon)
     _c(NeonFma)

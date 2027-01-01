@@ -44,6 +44,7 @@ digraph "x86 instruction family tree" {
     LZCNT [width=0.75 fontsize=13 class="m-primary"]
     BMI1 [width=0.75 fontsize=13 class="m-primary"]
     BMI2 [width=0.75 fontsize=13 class="m-primary"]
+    AVX512IFMA [width=0.75 fontsize=12 margin="0,0" class="m-primary" label="AVX512\nIFMA"]
 
     POPCNT -> SSE3 [style=invis]
     LZCNT -> SSE3 [style=invis]
@@ -53,8 +54,10 @@ digraph "x86 instruction family tree" {
 
     FMA3 -> AVX [class="m-primary"]
     F16C -> AVX [class="m-primary"]
+    AVX512IFMA -> AVX512F [class="m-primary"]
 
     FMA3 -> F16C [style=invis]
+    AVX512IFMA -> FMA3 [style=invis]
 
     AVX512F -> AVX2 -> AVX -> SSE42 -> SSE41 -> SSSE3 -> SSE3 -> SSE2 [class="m-success" weight=100]
 }

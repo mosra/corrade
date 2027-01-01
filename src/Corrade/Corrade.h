@@ -874,6 +874,23 @@ GCC/Clang, `/arch:AVX512` on MSVC). Superset of @ref CORRADE_TARGET_AVX2.
 #undef CORRADE_TARGET_AVX512F
 
 /**
+@brief AVX-512 IFMA target
+@m_since_latest
+
+Defined on @ref CORRADE_TARGET_X86 "x86" if
+[AVX-512 IFMA instructions](https://en.wikipedia.org/wiki/AVX-512#IFMA)
+are enabled at compile time. On GCC/Clang it's `-mavx512ifma`, MSVC doesn't
+have a direct option and the `/arch:AVX512` option
+[doesn't imply IFMA instructions](https://learn.microsoft.com/en-us/cpp/build/reference/arch-x64).
+Superset of @ref CORRADE_TARGET_AVX512F. To avoid failures at runtime, prefer
+to detect its presence with @relativeref{Corrade,Cpu::runtimeFeatures()}.
+@see @relativeref{Corrade,Cpu}, @relativeref{Corrade,Cpu::Avx512Ifma},
+    @ref CORRADE_ENABLE_AVX512IFMA
+*/
+#define CORRADE_TARGET_AVX512IFMA
+#undef CORRADE_TARGET_AVX512IFMA
+
+/**
 @brief NEON target
 @m_since_latest
 

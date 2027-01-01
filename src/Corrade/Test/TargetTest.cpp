@@ -395,6 +395,13 @@ void TargetTest::cpu() {
     CORRADE_FAIL("CORRADE_TARGET_AVX512F defined but CORRADE_TARGET_AVX2 not");
     #endif
     #endif
+
+    #ifdef CORRADE_TARGET_AVX512IFMA
+    Debug{&out} << "CORRADE_TARGET_AVX512IFMA";
+    #ifndef CORRADE_TARGET_AVX512F
+    CORRADE_FAIL("CORRADE_TARGET_AVX512IFMA defined but CORRADE_TARGET_AVX512F not");
+    #endif
+    #endif
     #elif \
         defined(CORRADE_TARGET_SSE2) || \
         defined(CORRADE_TARGET_SSE3) || \
@@ -409,7 +416,8 @@ void TargetTest::cpu() {
         defined(CORRADE_TARGET_AVX_F16C) || \
         defined(CORRADE_TARGET_AVX_FMA) || \
         defined(CORRADE_TARGET_AVX2) || \
-        defined(CORRADE_TARGET_AVX512F)
+        defined(CORRADE_TARGET_AVX512F) \\ \
+        defined(CORRADE_TARGET_AVX512IFMA)
     CORRADE_FAIL("CORRADE_TARGET_{SSE*,AVX*} defined but CORRADE_TARGET_X86 not");
     #endif
 

@@ -203,6 +203,7 @@ CpuTest::CpuTest() {
               &CpuTest::enableMacros<Cpu::AvxFmaT>,
               &CpuTest::enableMacros<Cpu::Avx2T>,
               &CpuTest::enableMacros<Cpu::Avx512fT>,
+              &CpuTest::enableMacros<Cpu::Avx512IfmaT>,
               #elif defined(CORRADE_TARGET_ARM)
               &CpuTest::enableMacros<Cpu::NeonT>,
               &CpuTest::enableMacros<Cpu::NeonFmaT>,
@@ -738,11 +739,11 @@ void CpuTest::priority() {
     /* Base tag alone is its BitIndex, where the Scalar is the lowest, thus
        zero, times the count of extra tags plus one */
     CORRADE_COMPARE(priorityValue(Cpu::Implementation::priority(Cpu::Scalar)), 0);
-    CORRADE_COMPARE(priorityValue(Cpu::Implementation::priority(Cpu::Sse2)), 1*7);
-    CORRADE_COMPARE(priorityValue(Cpu::Implementation::priority(Cpu::Avx2)), 7*7);
+    CORRADE_COMPARE(priorityValue(Cpu::Implementation::priority(Cpu::Sse2)), 1*8);
+    CORRADE_COMPARE(priorityValue(Cpu::Implementation::priority(Cpu::Avx2)), 7*8);
 
     /* Base tag + extra tags is a sum of the two */
-    CORRADE_COMPARE(priorityValue(Cpu::Implementation::priority(Cpu::Avx2|Cpu::AvxFma|Cpu::AvxF16c)), 7*7 + 2);
+    CORRADE_COMPARE(priorityValue(Cpu::Implementation::priority(Cpu::Avx2|Cpu::AvxFma|Cpu::AvxF16c)), 7*8 + 2);
     #elif defined(CORRADE_TARGET_ARM)
     /* Base tag alone is its BitIndex, where the Scalar is the lowest, thus
        zero, times one as there are no extra tags */
@@ -1615,6 +1616,21 @@ template<> CORRADE_NEVER_INLINE CORRADE_ENABLE(AVX512F) int callInstructionFor<C
 
     CORRADE_COMPARE(ceil, 6);
     return ceil;
+}
+#endif
+#ifdef CORRADE_ENABLE_AVX512IFMA
+template<> CORRADE_NEVER_INLINE CORRADE_ENABLE(AVX512IFMA) int callInstructionFor<Cpu::Avx512IfmaT>() {
+    __m512i a = _mm512_set1_epi32(7);
+    __m512i b = _mm512_set1_epi32(9);
+    __m512i c = _mm512_set1_epi32(13);
+
+    /* AVX512 IFMA */
+    __m512i d = _mm512_madd52lo_epu64(a, b, c);
+
+    /* Come on, is there not a _mm512_extract_epi32() or some such? */
+    int result = reinterpret_cast<int*>(&d)[0];
+    CORRADE_COMPARE(result, 13*9 + 7);
+    return result;
 }
 #endif
 #ifdef CORRADE_ENABLE_NEON

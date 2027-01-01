@@ -149,14 +149,16 @@ time:
 
 @m_class{m-block m-warning}
 
-@par SSE3, SSSE3, SSE4.1/SSE4.2, POPCNT, LZCNT, BMI1, BMI2, AVX F16C and AVX FMA on MSVC
+@par SSE3, SSSE3, SSE4.1/SSE4.2, POPCNT, LZCNT, BMI1, BMI2, AVX F16C, AVX FMA and AVX-512 subsets on MSVC
     A special case worth mentioning are SSE3 and newer instructions on Windows.
-    MSVC only provides a very coarse `/arch:SSE2`, `/arch:AVX` and `/arch:AVX2`
-    for either @ref Sse2, @ref Avx or @ref Avx2, but nothing in between. That
-    means it's impossible to rely just on compile-time detection to use the
-    later SSE features on machines that don't support AVX yet (or the various
-    AVX additions on machines without AVX2), you have to use runtime dispatch
-    there, as shown below.
+    MSVC only provides a very coarse `/arch:SSE2`, `/arch:AVX`, `/arch:AVX2`
+    and `/arch:AVX512` for either @ref Sse2, @ref Avx, @ref Avx2 or
+    @ref Avx512f, but nothing in between nor for any additional AVX-512
+    subsets. That means it's impossible to rely just on compile-time detection
+    to use the later SSE features on machines that don't support AVX yet (or
+    the various AVX additions on machines without AVX2, or AVX-512 features
+    not part of the Foundation set), you have to use runtime dispatch there, as
+    shown below.
 
 @subsection Cpu-usage-dispatch-runtime Runtime detection and manual dispatch
 
@@ -198,7 +200,13 @@ unambiguously included in a later instruction set. For example, some CPUs are
 known to have @ref Avx and just @ref AvxFma, some @ref Avx and just
 @ref AvxF16c and there are even CPUs with @ref Avx2 but no @ref AvxFma.
 
+@m_class{m-row m-container-inflate}
+
+@parblock
+
 @dotfile cpu.dot
+
+@endparblock
 
 While there's no possibility of having a total ordering between all possible
 combinations for dispatching, the following approach is chosen:
@@ -696,6 +704,20 @@ struct Avx512fT: Avx2T {
     #endif
 };
 
+/**
+@brief AVX-512 IFMA tag type
+
+Available only on @ref CORRADE_TARGET_X86 "x86". See the @ref Cpu namespace
+and the @ref Avx512Ifma tag for more information.
+@see @ref tag(), @ref features()
+*/
+struct Avx512IfmaT {
+    #ifndef DOXYGEN_GENERATING_OUTPUT
+    /* Explicit constructor to avoid ambiguous calls when using {} */
+    constexpr explicit Avx512IfmaT(Implementation::InitT) {}
+    #endif
+};
+
 #ifndef DOXYGEN_GENERATING_OUTPUT
 /* Features earlier in the hierarchy should have lower bits set */
 template<> struct TypeTraits<Sse2T> {
@@ -756,6 +778,10 @@ template<> struct TypeTraits<AvxF16cT> {
 template<> struct TypeTraits<AvxFmaT> {
     enum: unsigned int { Index = 1 << (5 + Implementation::ExtraTagBitOffset) };
     static const char* name() { return "AvxFma"; }
+};
+template<> struct TypeTraits<Avx512IfmaT> {
+    enum: unsigned int { Index = 1 << (6 + Implementation::ExtraTagBitOffset) };
+    static const char* name() { return "Avx512Ifma"; }
 };
 #endif
 #endif
@@ -1017,10 +1043,27 @@ constexpr Avx2T Avx2{Implementation::Init};
 @brief AVX-512 Foundation tag
 
 [AVX-512](https://en.wikipedia.org/wiki/AVX-512) Foundation. Available only on
-@ref CORRADE_TARGET_X86 "x86". Superset of @ref Avx2.
-@see @ref CORRADE_TARGET_AVX512F, @ref CORRADE_ENABLE_AVX512F
+@ref CORRADE_TARGET_X86 "x86". Superset of @ref Avx2. Not implied by any other
+AVX-512 tag as the various subsets have no defined ordering between them
+(although technically all AVX-512 subsets imply presence of AVX-512
+Foundation).
+@see @ref Avx512Ifma. @ref CORRADE_TARGET_AVX512F, @ref CORRADE_ENABLE_AVX512F
 */
 constexpr Avx512fT Avx512f{Implementation::Init};
+
+/**
+@brief AVX-512 IFMA tag
+
+[AVX-512 IFMA](https://en.wikipedia.org/wiki/AVX-512#IFMA) instructions.
+Available only on @ref CORRADE_TARGET_X86 "x86". This instruction
+set is treated as an *extra*, i.e. is neither a superset of nor implied by any
+other instruction set, as the various AVX-512 subsets have no defined
+ordering between them (although technically all AVX-512 subsets imply presence
+of AVX-512 Foundation). See @ref Cpu-usage-extra for more information.
+@see @ref Avx512f, @ref CORRADE_TARGET_AVX512IFMA,
+    @ref CORRADE_ENABLE_AVX512IFMA
+*/
+constexpr Avx512IfmaT Avx512Ifma{Implementation::Init};
 #endif
 
 #if defined(CORRADE_TARGET_ARM) || defined(DOXYGEN_GENERATING_OUTPUT)
@@ -1082,7 +1125,7 @@ enum: unsigned int {
     BaseTagMask = (1 << ExtraTagBitOffset) - 1,
     ExtraTagMask = 0xffffffffu & ~BaseTagMask,
     #ifdef CORRADE_TARGET_X86
-    ExtraTagCount = 6,
+    ExtraTagCount = 7,
     #else
     ExtraTagCount = 0,
     #endif
@@ -1321,6 +1364,9 @@ typedef Implementation::Tags<0
     #ifdef CORRADE_TARGET_AVX_F16C
     |TypeTraits<AvxF16cT>::Index
     #endif
+    #ifdef CORRADE_TARGET_AVX512IFMA
+    |TypeTraits<Avx512IfmaT>::Index
+    #endif
     #endif
     > DefaultExtraT;
 
@@ -1383,6 +1429,7 @@ a combination of these:
 -   @ref Bmi2 if @ref CORRADE_TARGET_BMI2 is defined
 -   @ref AvxFma if @ref CORRADE_TARGET_AVX_FMA is defined
 -   @ref AvxF16c if @ref CORRADE_TARGET_AVX_F16C is defined
+-   @ref Avx512Ifma if @ref CORRADE_TARGET_AVX512IFMA is defined
 
 No extra instruction sets are currently defined for @ref CORRADE_TARGET_ARM or
 @ref CORRADE_TARGET_WASM.
@@ -1748,9 +1795,9 @@ namespace Implementation {
 
 On @ref CORRADE_TARGET_X86 "x86" returns a combination of @ref Sse2, @ref Sse3,
 @ref Ssse3, @ref Sse41, @ref Sse42, @ref Popcnt, @ref Lzcnt, @ref Bmi1,
-@ref Bmi2, @ref Avx, @ref AvxF16c, @ref AvxFma, @ref Avx2 and @ref Avx512f
-based on what all @ref CORRADE_TARGET_SSE2 etc. preprocessor variables are
-defined.
+@ref Bmi2, @ref Avx, @ref AvxF16c, @ref AvxFma, @ref Avx2, @ref Avx512f and
+@ref Avx512Ifma based on what all @ref CORRADE_TARGET_SSE2 etc. preprocessor
+variables are defined.
 
 On @ref CORRADE_TARGET_ARM "ARM", returns a combination of @ref Neon,
 @ref NeonFma and @ref NeonFp16 based on what all @ref CORRADE_TARGET_NEON etc.
@@ -1811,6 +1858,9 @@ constexpr Features compiledFeatures() {
         #ifdef CORRADE_TARGET_AVX512F
         |TypeTraits<Avx512fT>::Index
         #endif
+        #ifdef CORRADE_TARGET_AVX512IFMA
+        |TypeTraits<Avx512IfmaT>::Index
+        #endif
 
         #elif defined(CORRADE_TARGET_ARM)
         #ifdef CORRADE_TARGET_NEON
@@ -1838,10 +1888,10 @@ On @ref CORRADE_TARGET_X86 "x86" and GCC, Clang or MSVC uses the
 [CPUID](https://en.wikipedia.org/wiki/CPUID) builtin to check for the
 @ref Sse2, @ref Sse3, @ref Ssse3, @ref Sse41, @ref Sse42, @ref Popcnt,
 @ref Lzcnt, @ref Bmi1, @ref Bmi2, @ref Avx, @ref AvxF16c, @ref AvxFma,
-@ref Avx2 and @ref Avx512f runtime features. @ref Avx needs OS support as well,
-if it's not present, no following flags including @ref Bmi1 and @ref Bmi2 are
-checked either. On compilers other than GCC, Clang and MSVC the function is
-@cpp constexpr @ce and delegates into @ref compiledFeatures().
+@ref Avx2, @ref Avx512f and @ref Avx512Ifma runtime features. @ref Avx needs OS
+support as well, if it's not present, no following flags including @ref Bmi1
+and @ref Bmi2 are checked either. On compilers other than GCC, Clang and MSVC
+the function is @cpp constexpr @ce and delegates into @ref compiledFeatures().
 
 On @ref CORRADE_TARGET_ARM "ARM" and Linux or Android API level 18+ uses
 @m_class{m-doc-external} [getauxval()](https://man.archlinux.org/man/getauxval.3), or on ARM macOS and iOS uses @m_class{m-doc-external} [sysctlbyname()](https://developer.apple.com/documentation/kernel/1387446-sysctlbyname)
@@ -2846,6 +2896,50 @@ more information and usage example.
 #elif defined(CORRADE_TARGET_MSVC) && _MSC_VER >= 1911 && !defined(CORRADE_TARGET_CLANG_CL) /* clang-cl handled above */
 #define CORRADE_ENABLE_AVX512F
 #endif
+
+/**
+@brief Enable AVX-512 IFMA for given function
+@m_since_latest
+
+On @ref CORRADE_TARGET_X86 "x86" GCC 5+ and Clang expands to
+@cpp __attribute__((__target__("avx512ifma"))) @ce, allowing use of
+[AVX-512 IFMA](https://en.wikipedia.org/wiki/AVX-512#IFMA), AVX-512 Foundation
+and all earlier AVX and SSE instructions inside a function annotated with this
+macro without having to specify `-mavx512ifma` for the whole compilation unit.
+On x86 MSVC 2017 15.3+ expands to nothing, as the compiler doesn't restrict use
+of intrinsics in any way. Unlike the SSE variants this macro is not defined on
+@ref CORRADE_TARGET_CLANG_CL "clang-cl" before version 19, as there AVX and
+newer intrinsics are provided only if enabled on compiler command line. Not
+defined on other compilers, earlier compiler versions without AVX-512 support
+or other architectures.
+
+As a special case, if @ref CORRADE_TARGET_AVX512IFMA is present (meaning
+AVX-512 IFMA is enabled for the whole compilation unit), this macro is defined
+as empty on all compilers.
+
+Superset of @ref CORRADE_ENABLE_AVX512F. See @ref Cpu-usage-target-attributes
+for more information and usage example.
+@see @relativeref{Corrade,Cpu::Avx512Ifma}, @ref CORRADE_ENABLE()
+*/
+#if defined(CORRADE_TARGET_AVX512IFMA) || defined(DOXYGEN_GENERATING_OUTPUT)
+#define CORRADE_ENABLE_AVX512IFMA
+#if (defined(CORRADE_TARGET_GCC) && __GNUC__ < 12) || defined(CORRADE_TARGET_CLANG)
+#define _CORRADE_ENABLE_AVX512IFMA
+#endif
+/* GCC 5+, non-cl Clang or clang-cl 19+. Until https://github.com/llvm/llvm-project/commit/afec08ef9f1015ea3fe8d67b92acfbb7837c6e9f
+   we could only use these instructions with clang-cl if __AVX512IFMA__ is
+   defined, which is covered by the CORRADE_TARGET_* check above. */
+#elif (defined(CORRADE_TARGET_GCC) && (__GNUC__ >= 5 || defined(CORRADE_TARGET_CLANG))) || (defined(CORRADE_TARGET_CLANG_CL) && __clang_major__ >= 19)
+/* The -mavx512ifma option implies -mavx512f and everything implied by that on
+   both GCC and Clang, so no need to specify those as well (verified
+   with `echo | gcc -dM -E - -mavx512f | grep AVX`) */
+#define CORRADE_ENABLE_AVX512IFMA __attribute__((__target__("avx512ifma")))
+#if (defined(CORRADE_TARGET_GCC) && __GNUC__ < 12) || defined(CORRADE_TARGET_CLANG)
+#define _CORRADE_ENABLE_AVX512IFMA "avx512ifma",
+#endif
+#elif defined(CORRADE_TARGET_MSVC) && _MSC_VER >= 1911 && !defined(CORRADE_TARGET_CLANG_CL) /* clang-cl handled above */
+#define CORRADE_ENABLE_AVX512IFMA
+#endif
 #endif
 
 #if defined(CORRADE_TARGET_ARM) || defined(DOXYGEN_GENERATING_OUTPUT)
@@ -3312,6 +3406,8 @@ inline Features runtimeFeatures() {
                (xgetbv & 0xe6) == 0xe6)
             {
                 out |= TypeTraits<Avx512fT>::Index;
+                if(cpuid.e.bx & (1 << 21))
+                    out |= TypeTraits<Avx512IfmaT>::Index;
             }
         }
     }

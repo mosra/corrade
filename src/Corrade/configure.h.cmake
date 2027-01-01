@@ -395,6 +395,14 @@
 #endif
 #endif
 
+/* On GCC (and Clang) AVX512 IFMA has its own macro. No such thing on MSVC,
+   https://docs.microsoft.com/en-us/cpp/build/reference/arch-x86 lists only
+   F, CD, BW, DQ and VL. Clang-cl should however expose the same macro as
+   GCC. */
+#if (defined(CORRADE_TARGET_GCC) || defined(CORRADE_TARGET_CLANG_CL)) && defined(__AVX512IFMA__)
+#define CORRADE_TARGET_AVX512IFMA
+#endif
+
 /* https://stackoverflow.com/a/37056771, confirmed on Android NDK Clang that
    __ARM_NEON is indeed still set. For MSVC, according to
    https://docs.microsoft.com/en-us/cpp/intrinsics/arm-intrinsics I would
