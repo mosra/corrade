@@ -366,7 +366,7 @@
 #endif
 
 /* On GCC, F16C and FMA have its own define, on MSVC FMA is implied by
-   /arch:AVX2  (https://docs.microsoft.com/en-us/cpp/build/reference/arch-x86),
+   /arch:AVX2 (https://docs.microsoft.com/en-us/cpp/build/reference/arch-x86),
    no mention of F16C but https://walbourn.github.io/directxmath-f16c-and-fma/
    says it's like that so I'll believe that. However, comments below
    https://stackoverflow.com/a/50829580 say there is a Via processor with AVX2
