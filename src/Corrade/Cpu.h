@@ -2480,11 +2480,11 @@ instructions inside a function annotated with this macro without having to
 specify `-mlzcnt` for the whole compilation unit. On x86 MSVC expands to
 nothing, as the compiler doesn't restrict use of intrinsics in any way. Unlike
 the SSE variants and POPCNT this macro is not defined on
-@ref CORRADE_TARGET_CLANG_CL "clang-cl", as there LZCNT, BMI1, BMI2, AVX and
-newer intrinsics are provided only if enabled on compiler command line. Not
-defined on GCC 4.8, as there it's not generally possible to enable it alongside
-unrelated instruction sets without running into linker errors. Not defined on
-other compilers or architectures.
+@ref CORRADE_TARGET_CLANG_CL "clang-cl" before version 19, as there LZCNT,
+BMI1, BMI2, AVX and newer intrinsics are provided only if enabled on compiler
+command line. Not defined on GCC 4.8, as there it's not generally possible to
+enable it alongside unrelated instruction sets without running into linker
+errors. Not defined on other compilers or architectures.
 
 As a special case, if @ref CORRADE_TARGET_LZCNT is defined (meaning LZCNT is
 enabled for the whole compilation unit), this macro is defined as empty on all
@@ -2500,17 +2500,15 @@ may need to specify it together with others. See
 #if (defined(CORRADE_TARGET_GCC) && __GNUC__ < 12) || defined(CORRADE_TARGET_CLANG)
 #define _CORRADE_ENABLE_LZCNT
 #endif
-#elif defined(CORRADE_TARGET_GCC) && (__GNUC__*100 + __GNUC_MINOR__ >= 409 || defined(CORRADE_TARGET_CLANG)) /* does not match clang-cl */
+/* GCC 4.9+, non-cl Clang or clang-cl 19+. Until https://github.com/llvm/llvm-project/commit/afec08ef9f1015ea3fe8d67b92acfbb7837c6e9f
+   we could only use these instructions with clang-cl if __LZCNT__ is defined,
+   which is covered by the CORRADE_TARGET_* check above. */
+#elif (defined(CORRADE_TARGET_GCC) && (__GNUC__*100 + __GNUC_MINOR__ >= 409 || defined(CORRADE_TARGET_CLANG))) || (defined(CORRADE_TARGET_CLANG_CL) && __clang_major__ >= 19)
 #define CORRADE_ENABLE_LZCNT __attribute__((__target__("lzcnt")))
 #if (defined(CORRADE_TARGET_GCC) && __GNUC__ < 12) || defined(CORRADE_TARGET_CLANG)
 #define _CORRADE_ENABLE_LZCNT "lzcnt",
 #endif
-/* https://github.com/llvm/llvm-project/commit/379a1952b37247975d2df8d23498675c9c8cc730,
-   still present in Jul 2022, meaning we can only use these if __LZCNT__ is
-   defined. Funnily enough the older headers don't have this on their own, only
-   <immintrin.h>. Also I don't think "Actually using intrinsics on Windows
-   already requires the right /arch: settings" is correct. */
-#elif defined(CORRADE_TARGET_MSVC) && !defined(CORRADE_TARGET_CLANG_CL)
+#elif defined(CORRADE_TARGET_MSVC) && !defined(CORRADE_TARGET_CLANG_CL) /* clang-cl handled above */
 #define CORRADE_ENABLE_LZCNT
 #endif
 
@@ -2525,11 +2523,11 @@ instructions inside a function annotated with this macro without having to
 specify `-mbmi` for the whole compilation unit. On x86 MSVC expands to nothing,
 as the compiler doesn't restrict use of intrinsics in any way. Unlike the SSE
 variants and POPCNT this macro is not defined on
-@ref CORRADE_TARGET_CLANG_CL "clang-cl", as there LZCNT, BMI1, BMI2, AVX and
-newer intrinsics are provided only if enabled on compiler command line. Not
-defined on GCC 4.8, as there it's not generally possible to enable it alongside
-unrelated instruction sets without running into linker errors. Not defined on
-other compilers or architectures.
+@ref CORRADE_TARGET_CLANG_CL "clang-cl" before version 19, as there LZCNT,
+BMI1, BMI2, AVX and newer intrinsics are provided only if enabled on compiler
+command line. Not defined on GCC 4.8, as there it's not generally possible to
+enable it alongside unrelated instruction sets without running into linker
+errors. Not defined on other compilers or architectures.
 
 As a special case, if @ref CORRADE_TARGET_BMI1 is defined (meaning BMI1 is
 enabled for the whole compilation unit), this macro is defined as empty on all
@@ -2546,17 +2544,15 @@ for more information and usage example.
 #if (defined(CORRADE_TARGET_GCC) && __GNUC__ < 12) || defined(CORRADE_TARGET_CLANG)
 #define _CORRADE_ENABLE_BMI1
 #endif
-#elif defined(CORRADE_TARGET_GCC) && (__GNUC__*100 + __GNUC_MINOR__ >= 409 || defined(CORRADE_TARGET_CLANG)) /* does not match clang-cl */
+/* GCC 4.9+, non-cl Clang or clang-cl 19+. Until https://github.com/llvm/llvm-project/commit/afec08ef9f1015ea3fe8d67b92acfbb7837c6e9f
+   we could only use these instructions with clang-cl if __BMI__ is defined,
+   which is covered by the CORRADE_TARGET_* check above. */
+#elif (defined(CORRADE_TARGET_GCC) && (__GNUC__*100 + __GNUC_MINOR__ >= 409 || defined(CORRADE_TARGET_CLANG))) || (defined(CORRADE_TARGET_CLANG_CL) && __clang_major__ >= 19)
 #define CORRADE_ENABLE_BMI1 __attribute__((__target__("bmi")))
 #if (defined(CORRADE_TARGET_GCC) && __GNUC__ < 12) || defined(CORRADE_TARGET_CLANG)
 #define _CORRADE_ENABLE_BMI1 "bmi",
 #endif
-/* https://github.com/llvm/llvm-project/commit/379a1952b37247975d2df8d23498675c9c8cc730,
-   still present in Jul 2022, meaning we can only use these if __BMI__ is
-   defined. Funnily enough the older headers don't have this on their own, only
-   <immintrin.h>. Also I don't think "Actually using intrinsics on Windows
-   already requires the right /arch: settings" is correct. */
-#elif defined(CORRADE_TARGET_MSVC) && !defined(CORRADE_TARGET_CLANG_CL)
+#elif defined(CORRADE_TARGET_MSVC) && !defined(CORRADE_TARGET_CLANG_CL) /* clang-cl handled above */
 #define CORRADE_ENABLE_BMI1
 #endif
 
@@ -2571,11 +2567,11 @@ instructions inside a function annotated with this macro without having to
 specify `-mbmi2` for the whole compilation unit. On x86 MSVC expands to
 nothing, as the compiler doesn't restrict use of intrinsics in any way. Unlike
 the SSE variants and POPCNT this macro is not defined on
-@ref CORRADE_TARGET_CLANG_CL "clang-cl", as there LZCNT, BMI1, BMI2, AVX and
-newer intrinsics are provided only if enabled on compiler command line. Not
-defined on GCC 4.8, as there it's not generally possible to enable it alongside
-unrelated instruction sets without running into linker errors. Not defined on
-other compilers or architectures.
+@ref CORRADE_TARGET_CLANG_CL "clang-cl" before version 19, as there LZCNT,
+BMI1, BMI2, AVX and newer intrinsics are provided only if enabled on compiler
+command line. Not defined on GCC 4.8, as there it's not generally possible to
+enable it alongside unrelated instruction sets without running into linker
+errors. Not defined on other compilers or architectures.
 
 As a special case, if @ref CORRADE_TARGET_BMI2 is defined (meaning BMI2 is
 enabled for the whole compilation unit), this macro is defined as empty on all
@@ -2592,17 +2588,15 @@ for more information and usage example.
 #if (defined(CORRADE_TARGET_GCC) && __GNUC__ < 12) || defined(CORRADE_TARGET_CLANG)
 #define _CORRADE_ENABLE_BMI2
 #endif
-#elif defined(CORRADE_TARGET_GCC) && (__GNUC__*100 + __GNUC_MINOR__ >= 409 || defined(CORRADE_TARGET_CLANG)) /* does not match clang-cl */
+/* GCC 4.9+, non-cl Clang or clang-cl 19+. Until https://github.com/llvm/llvm-project/commit/afec08ef9f1015ea3fe8d67b92acfbb7837c6e9f
+   we could only use these instructions with clang-cl if __BMI2__ is defined,
+   which is covered by the CORRADE_TARGET_* check above. */
+#elif (defined(CORRADE_TARGET_GCC) && (__GNUC__*100 + __GNUC_MINOR__ >= 409 || defined(CORRADE_TARGET_CLANG))) || (defined(CORRADE_TARGET_CLANG_CL) && __clang_major__ >= 19)
 #define CORRADE_ENABLE_BMI2 __attribute__((__target__("bmi2")))
 #if (defined(CORRADE_TARGET_GCC) && __GNUC__ < 12) || defined(CORRADE_TARGET_CLANG)
 #define _CORRADE_ENABLE_BMI2 "bmi2",
 #endif
-/* https://github.com/llvm/llvm-project/commit/379a1952b37247975d2df8d23498675c9c8cc730,
-   still present in Jul 2022, meaning we can only use these if __BMI2__ is
-   defined. Funnily enough the older headers don't have this on their own, only
-   <immintrin.h>. Also I don't think "Actually using intrinsics on Windows
-   already requires the right /arch: settings" is correct. */
-#elif defined(CORRADE_TARGET_MSVC) && !defined(CORRADE_TARGET_CLANG_CL)
+#elif defined(CORRADE_TARGET_MSVC) && !defined(CORRADE_TARGET_CLANG_CL) /* clang-cl handled above */
 #define CORRADE_ENABLE_BMI2
 #endif
 
@@ -2616,9 +2610,10 @@ On @ref CORRADE_TARGET_X86 "x86" GCC and Clang expands to
 SSE instructions inside a function annotated with this macro without having to
 specify `-mavx` for the whole compilation unit. On x86 MSVC expands to nothing,
 as the compiler doesn't restrict use of intrinsics in any way. Unlike the SSE
-variants this macro is not defined on @ref CORRADE_TARGET_CLANG_CL "clang-cl",
-as there AVX and newer intrinsics are provided only if enabled on compiler
-command line. Not defined on other compilers or architectures.
+variants this macro is not defined on @ref CORRADE_TARGET_CLANG_CL "clang-cl"
+before version 19, as there AVX and newer intrinsics are provided only if
+enabled on compiler command line. Not defined on other compilers or
+architectures.
 
 As a special case, if @ref CORRADE_TARGET_AVX is present (meaning AVX is
 enabled for the whole compilation unit), this macro is defined as empty on all
@@ -2642,7 +2637,10 @@ Superset of @ref CORRADE_ENABLE_SSE42, implied by @ref CORRADE_ENABLE_AVX2. See
 #if (defined(CORRADE_TARGET_GCC) && __GNUC__ < 12) || defined(CORRADE_TARGET_CLANG)
 #define _CORRADE_ENABLE_AVX
 #endif
-#elif defined(CORRADE_TARGET_GCC) /* does not match clang-cl */
+/* GCC, non-cl Clang or clang-cl 19+. Until https://github.com/llvm/llvm-project/commit/afec08ef9f1015ea3fe8d67b92acfbb7837c6e9f
+   we could only use these instructions with clang-cl if __AVX__ is defined,
+   which is covered by the CORRADE_TARGET_* check above. */
+#elif defined(CORRADE_TARGET_GCC) || (defined(CORRADE_TARGET_CLANG_CL) && __clang_major__ >= 19)
 /* The -mavx option implies -msse2 -msse3 -mssse3 -msse4.1 -msse4.2 on both GCC
    and Clang, so no need to specify those as well (verified with
    `echo | gcc -dM -E - -mavx`) */
@@ -2650,12 +2648,7 @@ Superset of @ref CORRADE_ENABLE_SSE42, implied by @ref CORRADE_ENABLE_AVX2. See
 #if (defined(CORRADE_TARGET_GCC) && __GNUC__ < 12) || defined(CORRADE_TARGET_CLANG)
 #define _CORRADE_ENABLE_AVX "avx",
 #endif
-/* https://github.com/llvm/llvm-project/commit/379a1952b37247975d2df8d23498675c9c8cc730,
-   still present in Jul 2022, meaning we can only use these if __AVX__ is
-   defined. Funnily enough the older headers don't have this on their own, only
-   <immintrin.h>. Also I don't think "Actually using intrinsics on Windows
-   already requires the right /arch: settings" is correct. */
-#elif defined(CORRADE_TARGET_MSVC) && !defined(CORRADE_TARGET_CLANG_CL)
+#elif defined(CORRADE_TARGET_MSVC) && !defined(CORRADE_TARGET_CLANG_CL) /* clang-cl handled above */
 #define CORRADE_ENABLE_AVX
 #endif
 
@@ -2669,11 +2662,11 @@ On @ref CORRADE_TARGET_X86 "x86" GCC and Clang expands to
 annotated with this macro without having to specify `-mf16c` for the whole
 compilation unit. On x86 MSVC expands to nothing, as the compiler doesn't
 restrict use of intrinsics in any way. Unlike the SSE variants this macro is
-not defined on @ref CORRADE_TARGET_CLANG_CL "clang-cl", as there AVX and newer
-intrinsics are provided only if enabled on compiler command line. Not defined
-on GCC 4.8, as there it's not generally possible to enable it alongside other
-instruction sets without running into linker errors. Not defined on other
-compilers or architectures.
+not defined on @ref CORRADE_TARGET_CLANG_CL "clang-cl" before version 19, as
+there AVX and newer intrinsics are provided only if enabled on compiler command
+line. Not defined on GCC 4.8, as there it's not generally possible to enable it
+alongside other instruction sets without running into linker errors. Not
+defined on other compilers or architectures.
 
 As a special case, if @ref CORRADE_TARGET_AVX_F16C is present (meaning AVX F16C
 is enabled for the whole compilation unit), this macro is defined as empty on
@@ -2690,19 +2683,17 @@ information and usage example.
 #if (defined(CORRADE_TARGET_GCC) && __GNUC__ < 12) || defined(CORRADE_TARGET_CLANG)
 #define _CORRADE_ENABLE_AVX_F16C
 #endif
-#elif defined(CORRADE_TARGET_GCC) && (__GNUC__*100 + __GNUC_MINOR__ >= 409 || defined(CORRADE_TARGET_CLANG)) /* does not match clang-cl */
+/* GCC 4.9+, non-cl Clang or clang-cl 19+. Until https://github.com/llvm/llvm-project/commit/afec08ef9f1015ea3fe8d67b92acfbb7837c6e9f
+   we could only use these instructions with clang-cl if __F16C__ is defined,
+   which is covered by the CORRADE_TARGET_* check above. */
+#elif (defined(CORRADE_TARGET_GCC) && (__GNUC__*100 + __GNUC_MINOR__ >= 409 || defined(CORRADE_TARGET_CLANG))) || (defined(CORRADE_TARGET_CLANG_CL) && __clang_major__ >= 19)
 /* The -mf16c option implies -msse2 -msse3 -mssse3 -msse4.1 -msse4.2 -mavx on
    both GCC and Clang (verified with `echo | gcc -dM -E - -mf16c`) */
 #define CORRADE_ENABLE_AVX_F16C __attribute__((__target__("f16c")))
 #if (defined(CORRADE_TARGET_GCC) && __GNUC__ < 12) || defined(CORRADE_TARGET_CLANG)
 #define _CORRADE_ENABLE_AVX_F16C "f16c",
 #endif
-/* https://github.com/llvm/llvm-project/commit/379a1952b37247975d2df8d23498675c9c8cc730,
-   still present in Jul 2022, meaning we can only use these if __F16C__ is
-   defined. Funnily enough the older headers don't have this on their own, only
-   <immintrin.h>. Also I don't think "Actually using intrinsics on Windows
-   already requires the right /arch: settings" is correct. */
-#elif defined(CORRADE_TARGET_MSVC) && !defined(CORRADE_TARGET_CLANG_CL)
+#elif defined(CORRADE_TARGET_MSVC) && !defined(CORRADE_TARGET_CLANG_CL) /* clang-cl handled above */
 #define CORRADE_ENABLE_AVX_F16C
 #endif
 
@@ -2716,11 +2707,11 @@ On @ref CORRADE_TARGET_X86 "x86" GCC and Clang expands to
 function annotated with this macro without having to specify `-mfma` for the
 whole compilation unit. On x86 MSVC expands to nothing, as the compiler doesn't
 restrict use of intrinsics in any way. Unlike the SSE variants this macro is
-not defined on @ref CORRADE_TARGET_CLANG_CL "clang-cl", as there AVX and newer
-intrinsics are provided only if enabled on compiler command line. Not defined
-on GCC 4.8, as there it's not generally possible to enable it alongside other
-instruction sets without running into linker errors. Not defined on other
-compilers or architectures.
+not defined on @ref CORRADE_TARGET_CLANG_CL "clang-cl" before version 19, as
+there AVX and newer intrinsics are provided only if enabled on compiler command
+line. Not defined on GCC 4.8, as there it's not generally possible to enable it
+alongside other instruction sets without running into linker errors. Not
+defined on other compilers or architectures.
 
 As a special case, if @ref CORRADE_TARGET_AVX_FMA is present (meaning AVX with
 FMA is enabled for the whole compilation unit), this macro is defined as empty
@@ -2746,19 +2737,17 @@ information and usage example.
 #if (defined(CORRADE_TARGET_GCC) && __GNUC__ < 12) || defined(CORRADE_TARGET_CLANG)
 #define _CORRADE_ENABLE_AVX_FMA
 #endif
-#elif defined(CORRADE_TARGET_GCC) && (__GNUC__*100 + __GNUC_MINOR__ >= 409 || defined(CORRADE_TARGET_CLANG)) /* does not match clang-cl */
+/* GCC 4.9+, non-cl Clang or clang-cl 19+. Until https://github.com/llvm/llvm-project/commit/afec08ef9f1015ea3fe8d67b92acfbb7837c6e9f
+   we could only use these instructions with clang-cl if __FMA__ is defined,
+   which is covered by the CORRADE_TARGET_* check above. */
+#elif (defined(CORRADE_TARGET_GCC) && (__GNUC__*100 + __GNUC_MINOR__ >= 409 || defined(CORRADE_TARGET_CLANG))) || (defined(CORRADE_TARGET_CLANG_CL) && __clang_major__ >= 19)
 /* The -mfma option implies -msse2 -msse3 -mssse3 -msse4.1 -msse4.2 -mavx on
    both GCC and Clang (verified with `echo | gcc -dM -E - -mf16c`) */
 #define CORRADE_ENABLE_AVX_FMA __attribute__((__target__("fma")))
 #if (defined(CORRADE_TARGET_GCC) && __GNUC__ < 12) || defined(CORRADE_TARGET_CLANG)
 #define _CORRADE_ENABLE_AVX_FMA "fma",
 #endif
-/* https://github.com/llvm/llvm-project/commit/379a1952b37247975d2df8d23498675c9c8cc730,
-   still present in Jul 2022, meaning we can only use these if __FMA__ is
-   defined. Funnily enough the older headers don't have this on their own, only
-   <immintrin.h>. Also I don't think "Actually using intrinsics on Windows
-   already requires the right /arch: settings" is correct. */
-#elif defined(CORRADE_TARGET_MSVC) && !defined(CORRADE_TARGET_CLANG_CL)
+#elif defined(CORRADE_TARGET_MSVC) && !defined(CORRADE_TARGET_CLANG_CL) /* clang-cl handled above */
 #define CORRADE_ENABLE_AVX_FMA
 #endif
 
@@ -2773,9 +2762,9 @@ FMA, F16C, AVX and all earlier SSE instructions inside a function annotated
 with this macro without having to specify `-mavx2` for the whole compilation
 unit. On x86 MSVC expands to nothing, as the compiler doesn't restrict use of
 intrinsics in any way. Unlike the SSE variants this macro is not defined on
-@ref CORRADE_TARGET_CLANG_CL "clang-cl", as there AVX and newer intrinsics are
-provided only if enabled on compiler command line. Not defined on other
-compilers  or architectures.
+@ref CORRADE_TARGET_CLANG_CL "clang-cl" before version 19, as there AVX and
+newer intrinsics are provided only if enabled on compiler command line. Not
+defined on other compilers  or architectures.
 
 As a special case, if @ref CORRADE_TARGET_AVX2 is present (meaning AVX2 is
 enabled for the whole compilation unit), this macro is defined as empty on all
@@ -2799,7 +2788,10 @@ See @ref Cpu-usage-target-attributes for more information and usage example.
 #if (defined(CORRADE_TARGET_GCC) && __GNUC__ < 12) || defined(CORRADE_TARGET_CLANG)
 #define _CORRADE_ENABLE_AVX2
 #endif
-#elif defined(CORRADE_TARGET_GCC) /* does not match clang-cl */
+/* GCC, non-cl Clang or clang-cl 19+. Until https://github.com/llvm/llvm-project/commit/afec08ef9f1015ea3fe8d67b92acfbb7837c6e9f
+   we could only use these instructions with clang-cl if __AVX2__ is defined,
+   which is covered by the CORRADE_TARGET_* check above. */
+#elif defined(CORRADE_TARGET_GCC) || (defined(CORRADE_TARGET_CLANG_CL) && __clang_major__ >= 19)
 /* The -mavx2 option implies -msse2 -msse3 -mssse3 -msse4.1 -msse4.2 -mavx on
    both GCC and Clang, so no need to specify those as well (verified with
    `echo | gcc -dM -E - -mavx2`) */
@@ -2807,12 +2799,7 @@ See @ref Cpu-usage-target-attributes for more information and usage example.
 #if (defined(CORRADE_TARGET_GCC) && __GNUC__ < 12) || defined(CORRADE_TARGET_CLANG)
 #define _CORRADE_ENABLE_AVX2 "avx2",
 #endif
-/* https://github.com/llvm/llvm-project/commit/379a1952b37247975d2df8d23498675c9c8cc730,
-   still present in Jul 2022, meaning we can only use these if __AVX2__ is
-   defined. Funnily enough the older headers don't have this on their own, only
-   <immintrin.h>. Also I don't think "Actually using intrinsics on Windows
-   already requires the right /arch: settings" is correct. */
-#elif defined(CORRADE_TARGET_MSVC) && !defined(CORRADE_TARGET_CLANG_CL)
+#elif defined(CORRADE_TARGET_MSVC) && !defined(CORRADE_TARGET_CLANG_CL) /* clang-cl handled above */
 #define CORRADE_ENABLE_AVX2
 #endif
 
@@ -2827,10 +2814,10 @@ and SSE instructions inside a function annotated with this macro without having
 to specify `-mavx512f` for the whole compilation unit. On x86 MSVC 2017 15.3+
 expands to nothing, as the compiler doesn't restrict use of intrinsics in any
 way. Unlike the SSE variants this macro is not defined on
-@ref CORRADE_TARGET_CLANG_CL "clang-cl", as there AVX and newer intrinsics are
-provided only if enabled on compiler command line. Not defined on other
-compilers, earlier compiler versions without AVX-512 support or other
-architectures.
+@ref CORRADE_TARGET_CLANG_CL "clang-cl" before version 19, as there AVX and
+newer intrinsics are provided only if enabled on compiler command line. Not
+defined on other compilers, earlier compiler versions without AVX-512 support
+or other architectures.
 
 As a special case, if @ref CORRADE_TARGET_AVX512F is present (meaning AVX-512
 Foundation is enabled for the whole compilation unit), this macro is defined as
@@ -2845,7 +2832,10 @@ more information and usage example.
 #if (defined(CORRADE_TARGET_GCC) && __GNUC__ < 12) || defined(CORRADE_TARGET_CLANG)
 #define _CORRADE_ENABLE_AVX512F
 #endif
-#elif defined(CORRADE_TARGET_GCC) && (__GNUC__*100 + __GNUC_MINOR__ >= 409 || defined(CORRADE_TARGET_CLANG)) /* does not match clang-cl */
+/* GCC 4.9+, non-cl Clang or clang-cl 19+. Until https://github.com/llvm/llvm-project/commit/afec08ef9f1015ea3fe8d67b92acfbb7837c6e9f
+   we could only use these instructions with clang-cl if __AVX512F__ is
+   defined, which is covered by the CORRADE_TARGET_* check above. */
+#elif (defined(CORRADE_TARGET_GCC) && (__GNUC__*100 + __GNUC_MINOR__ >= 409 || defined(CORRADE_TARGET_CLANG))) || (defined(CORRADE_TARGET_CLANG_CL) && __clang_major__ >= 19)
 /* The -mavx512 option implies -msse2 -msse3 -mssse3 -msse4.1 -msse4.2 -mavx
    -mavx2 on both GCC and Clang, so no need to specify those as well (verified
    with `echo | gcc -dM -E - -mavx512f`) */
@@ -2853,12 +2843,7 @@ more information and usage example.
 #if (defined(CORRADE_TARGET_GCC) && __GNUC__ < 12) || defined(CORRADE_TARGET_CLANG)
 #define _CORRADE_ENABLE_AVX512F "avx512f",
 #endif
-/* https://github.com/llvm/llvm-project/commit/379a1952b37247975d2df8d23498675c9c8cc730,
-   still present in Jul 2022, meaning we can only use these if __AVX512F__ is
-   defined. Funnily enough the older headers don't have this on their own, only
-   <immintrin.h>. Also I don't think "Actually using intrinsics on Windows
-   already requires the right /arch: settings" is correct. */
-#elif defined(CORRADE_TARGET_MSVC) && _MSC_VER >= 1911 && !defined(CORRADE_TARGET_CLANG_CL)
+#elif defined(CORRADE_TARGET_MSVC) && _MSC_VER >= 1911 && !defined(CORRADE_TARGET_CLANG_CL) /* clang-cl handled above */
 #define CORRADE_ENABLE_AVX512F
 #endif
 #endif
