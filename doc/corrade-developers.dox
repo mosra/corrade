@@ -488,6 +488,7 @@ inverse.
         @ref Cpu::Avx) or an "extra" (like e.g. @ref Cpu::Popcnt)
     -   Linking to relevant other tags and corresponding `CORRADE_TARGET_FOO`
         and `CORRADE_ENABLE_FOO` variables
+    -   Add it among the @cpp static_assert() @ce lines in `Cpu.cpp`
     -   List it in the right place in the @ref Utility::Debug output operator
         in `Cpu.cpp` --- "extra" tags go after the base ones
     -   If it seems like a reasonable addition, expand the `doc/cpu.dot` graph
@@ -535,7 +536,8 @@ inverse.
         attribute workaround -- one empty for when `CORRADE_TARGET_FOO` is
         defined and one just the string with a comma after (`"foo",`)
 9.  Add a test for the `CORRADE_ENABLE_FOO` macro:
-    -   New `callInstructionFor()` variant for given tag type
+    -   New `&CpuTest::enableMacros<Cpu::Foo>` entry in the list of tests and
+        new `callInstructionFor()` variant for given tag type
     -   Annotated with the "function variant" of the macro (thus
         @cpp CORRADE_ENABLE(FOO) @ce) and also with an @cpp #ifdef @ce for the
         macro around. The function variant should be used in order to test both
