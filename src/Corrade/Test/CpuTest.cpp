@@ -1978,6 +1978,9 @@ int callInstructionLambda() {
 #endif
 
 void CpuTest::enableMacrosLambda() {
+    /* Capture correct function name */
+    CORRADE_VERIFY(true);
+
     /* Verifies that CORRADE_ENABLE_* can be applied also to lambdas. See the
        comment above the implementations for more information. */
     CORRADE_VERIFY(callInstructionLambda());
@@ -2060,6 +2063,9 @@ int callInstructionLambdaMultiple() {
 #endif
 
 void CpuTest::enableMacrosLambdaMultiple() {
+    /* Capture correct function name */
+    CORRADE_VERIFY(true);
+
     /* Verifies that CORRADE_ENABLE(*) (the function macro variant) can be
        applied to lambdas as well */
     CORRADE_VERIFY(callInstructionLambdaMultiple());
