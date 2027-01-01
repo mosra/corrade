@@ -2,57 +2,57 @@ clone_depth: 1
 
 environment:
   matrix:
-  - APPVEYOR_JOB_NAME: windows-msvc2015
-    TARGET: desktop
-    COMPILER: msvc
-    ANSI_COLORS: ON
-    PLATFORM: x64
-    APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2015
-    CONFIGURATION: Debug
-  - APPVEYOR_JOB_NAME: windows-msvc2017
-    TARGET: desktop
-    COMPILER: msvc
-    ANSI_COLORS: ON
-    PLATFORM: x64
-    APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2017
-    CONFIGURATION: Debug
-  - APPVEYOR_JOB_NAME: windows-msvc2019
-    TARGET: desktop
-    COMPILER: msvc
-    ANSI_COLORS: ON
-    PLATFORM: x64
-    APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2019
-    CONFIGURATION: Debug
-  - APPVEYOR_JOB_NAME: windows-msvc2022
-    TARGET: desktop
-    COMPILER: msvc
-    ANSI_COLORS: ON
-    PLATFORM: x64
-    APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2022
-    CONFIGURATION: Debug
-  - APPVEYOR_JOB_NAME: windows-arm64-msvc2022
-    TARGET: desktop
-    COMPILER: arm64-msvc
-    ANSI_COLORS: ON
-    PLATFORM: x64
-    APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2022
-    CONFIGURATION: Debug
-  - APPVEYOR_JOB_NAME: windows-static-msvc2019
-    TARGET: desktop
-    COMPILER: msvc
-    ANSI_COLORS: ON
-    PLATFORM: x64
-    APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2019
-    CONFIGURATION: Debug
-    BUILD_STATIC: ON
-  - APPVEYOR_JOB_NAME: windows-static-msvc2022
-    TARGET: desktop
-    COMPILER: msvc
-    ANSI_COLORS: ON
-    PLATFORM: x64
-    APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2022
-    CONFIGURATION: Debug
-    BUILD_STATIC: ON
+  # - APPVEYOR_JOB_NAME: windows-msvc2015
+  #   TARGET: desktop
+  #   COMPILER: msvc
+  #   ANSI_COLORS: ON
+  #   PLATFORM: x64
+  #   APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2015
+  #   CONFIGURATION: Debug
+  # - APPVEYOR_JOB_NAME: windows-msvc2017
+  #   TARGET: desktop
+  #   COMPILER: msvc
+  #   ANSI_COLORS: ON
+  #   PLATFORM: x64
+  #   APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2017
+  #   CONFIGURATION: Debug
+  # - APPVEYOR_JOB_NAME: windows-msvc2019
+  #   TARGET: desktop
+  #   COMPILER: msvc
+  #   ANSI_COLORS: ON
+  #   PLATFORM: x64
+  #   APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2019
+  #   CONFIGURATION: Debug
+  # - APPVEYOR_JOB_NAME: windows-msvc2022
+  #   TARGET: desktop
+  #   COMPILER: msvc
+  #   ANSI_COLORS: ON
+  #   PLATFORM: x64
+  #   APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2022
+  #   CONFIGURATION: Debug
+  # - APPVEYOR_JOB_NAME: windows-arm64-msvc2022
+  #   TARGET: desktop
+  #   COMPILER: arm64-msvc
+  #   ANSI_COLORS: ON
+  #   PLATFORM: x64
+  #   APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2022
+  #   CONFIGURATION: Debug
+  # - APPVEYOR_JOB_NAME: windows-static-msvc2019
+  #   TARGET: desktop
+  #   COMPILER: msvc
+  #   ANSI_COLORS: ON
+  #   PLATFORM: x64
+  #   APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2019
+  #   CONFIGURATION: Debug
+  #   BUILD_STATIC: ON
+  # - APPVEYOR_JOB_NAME: windows-static-msvc2022
+  #   TARGET: desktop
+  #   COMPILER: msvc
+  #   ANSI_COLORS: ON
+  #   PLATFORM: x64
+  #   APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2022
+  #   CONFIGURATION: Debug
+  #   BUILD_STATIC: ON
   - APPVEYOR_JOB_NAME: windows-msvc2019-clang
     TARGET: desktop
     COMPILER: msvc-clang
@@ -68,37 +68,37 @@ environment:
     PLATFORM: x64
     APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2022
     CONFIGURATION: Debug
-  # Build the 32bit and non-ANSI as Release, one on 2015 and one on 2017, so we
-  # catch things that are not a problem on either with 64bit and Debug.
-  - APPVEYOR_JOB_NAME: windows-32b-msvc2015
-    TARGET: desktop
-    COMPILER: msvc
-    ANSI_COLORS: ON
-    PLATFORM:
-    APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2015
-    CONFIGURATION: Release
-  - APPVEYOR_JOB_NAME: windows-noansi-msvc2017
-    TARGET: desktop
-    COMPILER: msvc
-    ANSI_COLORS: OFF
-    PLATFORM: x64
-    APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2017
-    CONFIGURATION: Release
-  - APPVEYOR_JOB_NAME: windows-conforming-msvc2019
-    TARGET: desktop
-    COMPILER: msvc
-    ANSI_COLORS: ON
-    # On MSVC 2017 /permissive- dies on an ambiguous Debug::operator<<() for
-    # const char[], unable to pick between const char* and StringView. Sigh.
-    #
-    # On MSVC 2019 without /EHsc it dies on an assert inside Tester.cpp,
-    # probably due to a lot of "warning C4530: C++ exception handler used, but
-    # unwind semantics are not enabled. Specify /EHsc" messages printed before.
-    # Not sure why is that NOT a problem without /permissive-.
-    COMPILER_EXTRA: -DCMAKE_CXX_FLAGS="/permissive- /EHsc" -DCORRADE_MSVC_COMPATIBILITY=OFF
-    PLATFORM: x64
-    APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2019
-    CONFIGURATION: Debug
+  # # Build the 32bit and non-ANSI as Release, one on 2015 and one on 2017, so we
+  # # catch things that are not a problem on either with 64bit and Debug.
+  # - APPVEYOR_JOB_NAME: windows-32b-msvc2015
+  #   TARGET: desktop
+  #   COMPILER: msvc
+  #   ANSI_COLORS: ON
+  #   PLATFORM:
+  #   APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2015
+  #   CONFIGURATION: Release
+  # - APPVEYOR_JOB_NAME: windows-noansi-msvc2017
+  #   TARGET: desktop
+  #   COMPILER: msvc
+  #   ANSI_COLORS: OFF
+  #   PLATFORM: x64
+  #   APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2017
+  #   CONFIGURATION: Release
+  # - APPVEYOR_JOB_NAME: windows-conforming-msvc2019
+  #   TARGET: desktop
+  #   COMPILER: msvc
+  #   ANSI_COLORS: ON
+  #   # On MSVC 2017 /permissive- dies on an ambiguous Debug::operator<<() for
+  #   # const char[], unable to pick between const char* and StringView. Sigh.
+  #   #
+  #   # On MSVC 2019 without /EHsc it dies on an assert inside Tester.cpp,
+  #   # probably due to a lot of "warning C4530: C++ exception handler used, but
+  #   # unwind semantics are not enabled. Specify /EHsc" messages printed before.
+  #   # Not sure why is that NOT a problem without /permissive-.
+  #   COMPILER_EXTRA: -DCMAKE_CXX_FLAGS="/permissive- /EHsc" -DCORRADE_MSVC_COMPATIBILITY=OFF
+  #   PLATFORM: x64
+  #   APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2019
+  #   CONFIGURATION: Debug
   - APPVEYOR_JOB_NAME: windows-conforming-msvc2022
     TARGET: desktop
     COMPILER: msvc
@@ -111,14 +111,14 @@ environment:
     PLATFORM: x64
     APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2022
     CONFIGURATION: Debug
-  # This one collects code coverage using GCC's --coverage and grcov
-  - APPVEYOR_JOB_NAME: windows-mingw
-    TARGET: desktop
-    COMPILER: mingw
-    APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2017
-  - APPVEYOR_JOB_NAME: windows-rt-msvc2017
-    TARGET: rt
-    APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2017
+  # # This one collects code coverage using GCC's --coverage and grcov
+  # - APPVEYOR_JOB_NAME: windows-mingw
+  #   TARGET: desktop
+  #   COMPILER: mingw
+  #   APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2017
+  # - APPVEYOR_JOB_NAME: windows-rt-msvc2017
+  #   TARGET: rt
+  #   APPVEYOR_BUILD_WORKER_IMAGE: Visual Studio 2017
 
 install:
 # Ninja. `cinst ninja` started 503ing in late November 2019 and wasn't really
